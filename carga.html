@@ -56,7 +56,7 @@
       }
 
       #open-sticker {
-        transition: opacity 900ms ease;
+        transition: opacity 200ms linear;
       }
 
       .glass-box {
@@ -192,6 +192,17 @@
       let desiredCandyCount = 0;
       let lastCandySpawnAt = -candySpawnInterval;
       let candySpawnFramePending = false;
+      let currentOpenReveal = 0;
+
+      // Open sigue al 100% hasta que el primer red2.glb entra en pantalla
+      // y llega a 0% cuando entra el último.
+      function updateOpenSticker() {
+        const visibleRedCount = bodies.filter(
+          (body) => !body.isYellow && body.ready && body.y + body.radius > 0,
+        ).length;
+        const openFadeProgress = Math.min(1, visibleRedCount / redCandyLimit);
+        openSticker.style.opacity = String(currentOpenReveal * (1 - openFadeProgress));
+      }
 
       physicsEngine.gravity.x = 0;
       physicsEngine.gravity.y = 1;
@@ -268,6 +279,7 @@
           body.sleeping = body.physicsBody.isSleeping;
           renderCandy(body);
         });
+        updateOpenSticker();
 
         if (bodies.some((body) => body.ready && !body.sleeping)) {
           physicsFrame = window.requestAnimationFrame(updatePhysics);
@@ -501,21 +513,20 @@
         const revealProgress = Math.min(1, sceneProgress);
         const fallProgress = Math.max(0, Math.min(1, (sceneProgress - 1) / fallDuration));
         const openReveal = Math.max(0, Math.min(1, (revealProgress - 0.25) / 0.75));
-        const openFadeProgress = Math.max(0, Math.min(1, (fallProgress - 0.4) / 0.6));
-        const openProgress = openReveal * (1 - openFadeProgress);
+        currentOpenReveal = openReveal;
 
         logos.forEach((logo, index) => {
           logo.classList.toggle("is-active", !isFinalScene && index === step);
         });
         redCurtain.style.height = `${40 + (window.innerHeight - 40) * (1 - revealProgress)}px`;
         pacoWordmark.classList.toggle("is-visible", revealProgress >= 1);
-        openSticker.style.opacity = String(openProgress);
         glassBox.style.opacity = String(fallProgress);
 
         const candyCount = candyDropThresholds.filter(
           ({ threshold }) => fallProgress >= threshold,
         ).length;
         synchronizeCandyCount(candyCount);
+        updateOpenSticker();
         if (spawnFromScroll) {
           updateCandyCountFromScroll();
         }
