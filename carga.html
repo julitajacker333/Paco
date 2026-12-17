@@ -55,6 +55,10 @@
         opacity: 1;
       }
 
+      #open-sticker {
+        transition: opacity 900ms ease;
+      }
+
       .glass-box {
         border: 2px solid rgba(255, 255, 255, 0.82);
         background: transparent;
@@ -74,6 +78,7 @@
       }
 
       @media (prefers-reduced-motion: reduce) {
+        #open-sticker,
         .logo,
         .paco-wordmark {
           transition: none;
@@ -163,14 +168,17 @@
       const openSticker = document.querySelector("#open-sticker");
       const glassBox = document.querySelector("#glass-box");
       const candyPile = document.querySelector("#candy-pile");
-      const redCandyLimit = 72;
+      const redCandyLimit = 100;
       const candyLimit = redCandyLimit + 1;
       const fallDuration = 3;
-      const candyDropThresholds = Array.from(
+      const redCandyDropThresholds = Array.from(
         { length: redCandyLimit },
         () => 0.08 + Math.random() * 0.91,
       ).sort((first, second) => first - second);
-      candyDropThresholds.push(1);
+      const candyDropThresholds = [
+        ...redCandyDropThresholds.map((threshold) => ({ threshold, isYellow: false })),
+        { threshold: redCandyDropThresholds[0], isYellow: true },
+      ].sort((first, second) => first.threshold - second.threshold);
       const candies = [];
       const bodies = [];
       const candySpawnInterval = 55;
@@ -267,6 +275,7 @@
           physicsFrame = null;
           previousPhysicsTime = null;
           physicsAccumulator = 0;
+          updateLogo();
         }
       }
 
@@ -278,36 +287,35 @@
         const pileWidth = candyPile.clientWidth || window.innerWidth;
         const pileHeight = candyPile.clientHeight || window.innerHeight;
         if (body.isYellow) {
-          const redBodies = bodies.filter((candidate) => !candidate.isYellow);
-          if (
-            redBodies.length < redCandyLimit ||
-            !redBodies[redBodies.length - 1].ready
-          ) {
-            window.setTimeout(() => activateCandy(body), 100);
+          const readyRedBodies = bodies.filter(
+            (candidate) => !candidate.isYellow && candidate.ready,
+          );
+          if (prefersReducedMotion && readyRedBodies.length === 0) {
             return;
           }
 
-          const readyRedBodies = redBodies.filter((candidate) => candidate.ready);
-          const support = readyRedBodies.reduce((highest, candidate) =>
-            candidate.y - candidate.radius < highest.y - highest.radius ? candidate : highest,
-          );
-          const centerDistance = body.radius + support.radius;
-          const direction = support.x < pileWidth * 0.5 ? 1 : -1;
-          body.x = Math.max(
-            body.radius,
-            Math.min(pileWidth - body.radius, support.x + direction * centerDistance * 0.55),
-          );
-          const horizontalDistance = body.x - support.x;
-          const verticalDistance = Math.sqrt(
-            Math.max(0, centerDistance * centerDistance - horizontalDistance * horizontalDistance),
-          );
-          if (prefersReducedMotion) {
-            body.y = support.y - verticalDistance;
-          } else {
-            const highestRedTop = Math.min(
-              ...readyRedBodies.map((candidate) => candidate.y - candidate.radius),
+          if (readyRedBodies.length > 0) {
+            const support = readyRedBodies.reduce((highest, candidate) =>
+              candidate.y - candidate.radius < highest.y - highest.radius ? candidate : highest,
             );
-            body.y = Math.min(body.y, highestRedTop - body.radius * 1.25);
+            const centerDistance = body.radius + support.radius;
+            const direction = support.x < pileWidth * 0.5 ? 1 : -1;
+            body.x = Math.max(
+              body.radius,
+              Math.min(pileWidth - body.radius, support.x + direction * centerDistance * 0.55),
+            );
+            const horizontalDistance = body.x - support.x;
+            const verticalDistance = Math.sqrt(
+              Math.max(0, centerDistance * centerDistance - horizontalDistance * horizontalDistance),
+            );
+            if (prefersReducedMotion) {
+              body.y = support.y - verticalDistance;
+            } else {
+              const highestRedTop = Math.min(
+                ...readyRedBodies.map((candidate) => candidate.y - candidate.radius),
+              );
+              body.y = Math.min(body.y, highestRedTop - body.radius * 1.25);
+            }
           }
         } else if (prefersReducedMotion) {
           const redBodies = bodies.filter((candidate) => !candidate.isYellow && candidate.ready);
@@ -343,14 +351,19 @@
         body.element.classList.add("is-falling");
         renderCandy(body);
         startPhysics();
+        if (!body.isYellow) {
+          const yellowBody = bodies.find((candidate) => candidate.isYellow);
+          if (yellowBody && yellowBody.element.loaded) {
+            activateCandy(yellowBody);
+          }
+        }
       }
 
       updatePhysicsBounds();
 
-      function createCandy() {
+      function createCandy(isYellowCandy) {
         const pileWidth = candyPile.clientWidth || window.innerWidth;
         const pileHeight = candyPile.clientHeight || window.innerHeight;
-        const isYellowCandy = candies.length === candyLimit - 1;
         const candySize = Math.min(64, Math.max(40, window.innerWidth * 0.065));
         const maxLeft = Math.max(0, pileWidth - candySize);
         let left = maxLeft * 0.5;
@@ -443,7 +456,14 @@
             return;
           }
 
-          createCandy();
+          const nextCandy = candyDropThresholds[candies.length];
+          createCandy(nextCandy.isYellow);
+          while (
+            candies.length < desiredCandyCount &&
+            candyDropThresholds[candies.length].threshold === nextCandy.threshold
+          ) {
+            createCandy(candyDropThresholds[candies.length].isYellow);
+          }
           lastCandySpawnAt = performance.now();
         });
       }
@@ -481,7 +501,8 @@
         const revealProgress = Math.min(1, sceneProgress);
         const fallProgress = Math.max(0, Math.min(1, (sceneProgress - 1) / fallDuration));
         const openReveal = Math.max(0, Math.min(1, (revealProgress - 0.25) / 0.75));
-        const openProgress = openReveal * (1 - fallProgress);
+        const openFadeProgress = Math.max(0, Math.min(1, (fallProgress - 0.4) / 0.6));
+        const openProgress = openReveal * (1 - openFadeProgress);
 
         logos.forEach((logo, index) => {
           logo.classList.toggle("is-active", !isFinalScene && index === step);
@@ -492,7 +513,7 @@
         glassBox.style.opacity = String(fallProgress);
 
         const candyCount = candyDropThresholds.filter(
-          (threshold) => fallProgress >= threshold,
+          ({ threshold }) => fallProgress >= threshold,
         ).length;
         synchronizeCandyCount(candyCount);
         if (spawnFromScroll) {
