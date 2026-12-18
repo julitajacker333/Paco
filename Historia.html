@@ -48,10 +48,45 @@
       }
 
       main {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
         padding-top: 40px;
+        box-sizing: border-box;
+        overflow: hidden;
       }
 
+      /* Franja de la historia con scroll horizontal. */
+      .historia-track {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        align-items: stretch;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+      }
+
+      .historia-track::-webkit-scrollbar {
+        display: none;
+      }
+
+      /* Espacio al final para poder seguir desplazando hacia la derecha. */
+      .historia-track::after {
+        content: "";
+        flex: none;
+        width: 70vw;
+        height: 1px;
+      }
+
+      /* Botones flotando por encima de la foto, sin moverse con el scroll. */
       .paco-nav {
+        position: fixed;
+        top: 40px;
+        left: 0;
+        right: 0;
+        z-index: 6;
+        pointer-events: none;
         display: flex;
         justify-content: center;
         gap: 12px;
@@ -75,6 +110,7 @@
         text-align: center;
         text-transform: uppercase;
         text-decoration: none;
+        pointer-events: auto;
         transition:
           background-color 150ms ease,
           color 150ms ease;
@@ -86,103 +122,108 @@
         color: rgb(250, 239, 25);
       }
 
-      /* Bloque de historia: año, foto y recuadro amarillo encima de la esquina. */
+      /* Bloque de historia: foto a pantalla completa y, a su derecha, el texto. */
       .historia-bloque {
-        width: min(65vw, 400px);
-        margin: 40px auto 96px;
+        flex: none;
+        height: 100%;
+        margin: 0;
       }
 
       .historia-anio {
-        margin: 0 0 12px;
-        color: rgb(224, 34, 38);
+        margin: 0;
+        color: rgb(0, 85, 255); /* azulPaco */
         font-size: clamp(22px, 3vw, 30px);
-        font-weight: 700;
+        font-weight: 400;
         line-height: 1;
       }
 
+      /* Foto y columna de texto en la misma fila: el texto siempre a la derecha. */
       .historia-foto {
-        position: relative;
+        display: flex;
+        /* La columna de texto mide lo mismo que la foto. */
+        align-items: stretch;
+        gap: 32px;
+        height: 100%;
         margin: 0;
-        padding-bottom: clamp(40px, 5vw, 56px);
       }
 
-      /* La foto ocupa todo el bloque, así queda centrada en la página. */
+      /* La foto cubre todo el ancho de la pantalla y todo el alto disponible
+         (se recorta un poco si hace falta, sin deformarse). */
       .historia-foto img {
         display: block;
-        width: 100%;
-        height: auto;
+        flex: none;
+        width: 100vw;
+        /* Alto exacto del espacio bajo los botones (el script calcula --alto-franja). */
+        height: var(--alto-franja, calc(100vh - 120px));
+        object-fit: cover;
+        object-position: center center;
       }
 
-      /* El recuadro sobresale un poco por la derecha y por debajo de la foto. */
+      /* Columna a la derecha de la foto con el año y los textos. */
+      .historia-lado {
+        flex: none;
+        width: clamp(280px, 32vw, 440px);
+        padding-right: 40px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      /* Columna de texto: mide lo mismo que la foto. */
       .historia-texto {
-        position: absolute;
-        right: -15%;
-        bottom: 0;
-        width: 58%;
+        flex: 1;
         margin: 0;
-        padding: clamp(12px, 1.8vw, 20px) clamp(14px, 2.2vw, 24px);
-        box-sizing: border-box;
-        border-radius: clamp(12px, 1.4vw, 18px);
-        background: rgb(250, 239, 25);
+        /* Arriba deja libre la franja de los botones para que no tapen el texto. */
+        padding: 90px 0 16px;
         color: rgb(224, 34, 38);
-        font-size: clamp(11px, 1.2vw, 13px);
+        font-size: clamp(14px, 1.4vw, 19px);
         line-height: 1.3;
-        text-align: center;
+        text-align: left;
         display: flex;
         flex-direction: column;
         justify-content: center;
         gap: 0.6em;
-        text-wrap: balance;
       }
 
       .historia-texto p {
         margin: 0;
       }
 
-      /* Párrafo rojo a la derecha de la foto, a la altura de su esquina superior. */
-      .historia-lateral {
-        position: absolute;
-        top: 0;
-        left: calc(100% + clamp(16px, 2.5vw, 28px));
-        width: clamp(180px, 22vw, 240px);
+      /* Sube un poco el texto: queda a un tercio de la altura en vez de en el centro exacto. */
+      .historia-texto::before,
+      .historia-texto::after {
+        content: "";
+      }
+
+      .historia-texto::before {
+        flex: 1;
+      }
+
+      .historia-texto::after {
+        flex: 2;
+      }
+
+      /* Párrafos rojos de la columna de texto. */
+      .historia-texto .historia-lateral {
         margin: 0;
         color: rgb(224, 34, 38);
-        font-size: clamp(11px, 1.2vw, 13px);
+        font-size: clamp(14px, 1.4vw, 19px);
         line-height: 1.3;
         text-align: left;
       }
 
-      /* Caramelo bajo el texto rojo, pegado al borde derecho del recuadro amarillo. */
-      .historia-foto .historia-caramelo {
-        position: absolute;
-        bottom: 0;
-        left: calc(115% + 8px);
-        /* La altura la calcula el script para que llegue hasta el párrafo de arriba. */
-        width: auto;
-        height: 160px;
+      /* Año y textos: ocultos al principio, aparecen uno detrás de otro con el scroll. */
+      .historia-texto .aparece {
+        opacity: 0;
+        transform: translateY(-8px);
+        transition:
+          opacity 600ms ease,
+          transform 600ms ease;
       }
 
-      /* En pantallas estrechas no cabe al lado: va encima de la foto. */
-      @media (max-width: 900px) {
-        .historia-foto {
-          display: flex;
-          flex-direction: column;
-        }
-
-        .historia-lateral {
-          position: static;
-          order: -1;
-          width: auto;
-          margin-bottom: 12px;
-        }
-
-        .historia-foto .historia-caramelo {
-          position: static;
-          order: -1;
-          width: 45%;
-          height: auto !important;
-          margin-bottom: 12px;
-        }
+      .historia-texto .aparece.is-visible {
+        opacity: 1;
+        transform: none;
       }
 
       .paco-boton--catalogo:hover,
@@ -207,50 +248,77 @@
         <a class="paco-boton paco-boton--catalogo" href="#">Ver el catálogo<br />de Paco</a>
       </nav>
 
+      <div class="historia-track">
       <section class="historia-bloque" aria-labelledby="historia-1934">
-        <h2 class="historia-anio" id="historia-1934">1934-1936</h2>
         <figure class="historia-foto">
           <img
             src="Imágenes/fotos antiguas.png"
             alt="Escaparate de la tienda Caramelos Paco en los años 30"
           />
-          <figcaption class="historia-texto">
-            <p>En 1934 nace la tienda.</p>
-            <p>Y en 1936 comienza a especializarse en caramelos y bombones.</p>
+          <figcaption class="historia-lado">
+            <div class="historia-texto">
+              <h2 class="historia-anio aparece" id="historia-1934">1934-1936</h2>
+              <p class="aparece">En 1934 nace la tienda. Y en 1936 comienza a especializarse en caramelos y bombones.</p>
+              <p class="historia-lateral aparece">
+                En 1936 comienza Caramelos Paco y se convierte en la primera tienda de la capital
+                dedicada en exclusiva a la venta de caramelos y bombones.
+              </p>
+              <p class="historia-lateral aparece">
+                El fundador de Caramelos Paco no fue ajeno a aquello de que durante la posguerra la
+                falta de medios se suplía con imaginación y fue así como poco a poco comenzó a
+                convertirse en un afamado comerciante de caramelos al que venían a comprar desde
+                numerosos rincones de la capital, quienes habían oído hablar del gran surtido de
+                caramelos de su establecimiento.
+              </p>
+            </div>
           </figcaption>
-          <p class="historia-lateral">
-            En 1936 comienza Caramelos Paco y se convierte en la primera tienda de la capital
-            dedicada en exclusiva a la venta de caramelos y bombones.
-          </p>
-          <img
-            class="historia-caramelo"
-            src="Imágenes/image 30.png"
-            alt="Caramelo Snipe de nata"
-          />
         </figure>
       </section>
+      </div>
     </main>
 
     <script>
-      // El caramelo crece desde el borde inferior del recuadro amarillo
-      // hasta casi rozar la última línea del párrafo rojo.
-      const historiaFoto = document.querySelector(".historia-foto");
-      const historiaLateral = document.querySelector(".historia-lateral");
-      const historiaCaramelo = document.querySelector(".historia-caramelo");
-      const separacion = 6;
+      // Scroll horizontal: la rueda del ratón (arriba/abajo) mueve la franja a izquierda/derecha.
+      const historiaTrack = document.querySelector(".historia-track");
 
-      function ajustarCaramelo() {
-        if (window.getComputedStyle(historiaCaramelo).position !== "absolute") {
-          return;
-        }
-        const finParrafo = historiaLateral.offsetTop + historiaLateral.offsetHeight;
-        const altura = historiaFoto.clientHeight - finParrafo - separacion;
-        historiaCaramelo.style.height = `${Math.max(80, altura)}px`;
+      window.addEventListener(
+        "wheel",
+        (evento) => {
+          if (Math.abs(evento.deltaY) > Math.abs(evento.deltaX)) {
+            evento.preventDefault();
+            historiaTrack.scrollLeft += evento.deltaY;
+          }
+        },
+        { passive: false },
+      );
+
+      // Alto de la franja = lo que queda de pantalla bajo la barra y los botones.
+      function ajustarAltoFranja() {
+        const alto = window.innerHeight - historiaTrack.getBoundingClientRect().top;
+        document.documentElement.style.setProperty("--alto-franja", `${alto}px`);
       }
 
-      window.addEventListener("resize", ajustarCaramelo);
-      window.addEventListener("load", ajustarCaramelo);
-      ajustarCaramelo();
+      window.addEventListener("resize", ajustarAltoFranja);
+      window.addEventListener("load", ajustarAltoFranja);
+      ajustarAltoFranja();
+
+      // El año y los dos textos aparecen uno detrás de otro según la columna entra en pantalla.
+      const historiaLado = document.querySelector(".historia-lado");
+      const elementosQueAparecen = document.querySelectorAll(".historia-texto .aparece");
+      // Cuánto tiene que haber entrado la columna (0 = nada, 1 = entera) para que salga cada uno.
+      const umbrales = [0.15, 0.4, 0.65, 0.9];
+
+      function mostrarTextos() {
+        const bordeIzquierdo = historiaLado.getBoundingClientRect().left;
+        const entrado = (window.innerWidth - bordeIzquierdo) / historiaLado.offsetWidth;
+        elementosQueAparecen.forEach((elemento, indice) => {
+          elemento.classList.toggle("is-visible", entrado >= umbrales[indice]);
+        });
+      }
+
+      historiaTrack.addEventListener("scroll", mostrarTextos, { passive: true });
+      window.addEventListener("resize", mostrarTextos);
+      mostrarTextos();
     </script>
   </body>
 </html>
