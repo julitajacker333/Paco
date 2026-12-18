@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Caramelos Paco — Historia</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: rgb(254, 253, 245);
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      }
+
+      .paco-header {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 10;
+        height: 40px;
+        background: rgb(224, 34, 38);
+      }
+
+      .paco-wordmark {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 180px;
+        height: 36px;
+        object-fit: contain;
+        transform: translate(-50%, -50%);
+      }
+
+      main {
+        padding-top: 40px;
+      }
+
+      .paco-nav {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        padding: 14px 16px;
+      }
+
+      .paco-boton {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 150px;
+        aspect-ratio: 1395 / 453;
+        padding: 0 0.6em;
+        box-sizing: border-box;
+        border-radius: 11px;
+        background: rgb(250, 239, 25);
+        color: rgb(224, 34, 38);
+        font-weight: 700;
+        font-size: 11px;
+        line-height: 1.15;
+        text-align: center;
+        text-transform: uppercase;
+        text-decoration: none;
+        transition:
+          background-color 150ms ease,
+          color 150ms ease;
+      }
+
+      /* Página actual: Historia se queda con el azul. */
+      .paco-boton--historia {
+        background: rgb(0, 85, 255);
+        color: rgb(250, 239, 25);
+      }
+
+      .paco-boton--catalogo:hover,
+      .paco-boton--catalogo:focus-visible {
+        background: rgb(255, 0, 200);
+        color: rgb(250, 239, 25);
+      }
+    </style>
+  </head>
+  <body>
+    <header class="paco-header" aria-label="Caramelos Paco">
+      <a href="index.html">
+        <img class="paco-wordmark" src="Imágenes/texto paco.png" alt="Caramelos Paco — Volver al inicio" />
+      </a>
+    </header>
+
+    <main>
+      <nav class="paco-nav" aria-label="Secciones">
+        <a class="paco-boton paco-boton--historia" href="Historia.html" aria-current="page"
+          >Conocer la historia<br />de Caramelos Paco</a
+        >
+        <a class="paco-boton paco-boton--catalogo" href="#">Ver el catálogo<br />de Paco</a>
+      </nav>
+    </main>
+  </body>
+</html>
