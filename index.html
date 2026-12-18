@@ -30,6 +30,24 @@
         transform: translate(-50%, -50%);
       }
 
+      /* Barra de progreso de regaliz pegada bajo la barra roja: crece con el scroll.
+         La imagen (2172×724) tiene mucho margen transparente; el regaliz está entre
+         x 40–2128 e y 308–392, así que se escala y desplaza para mostrar solo esa franja. */
+      .regaliz-progreso {
+        --alto: 22px;
+        position: fixed;
+        top: 40px;
+        left: 0;
+        z-index: 9;
+        width: 0;
+        height: var(--alto);
+        background-image: url("Imágenes/Regaliz rojo retorcido brillante.png");
+        background-repeat: no-repeat;
+        background-size: calc(var(--ancho-total, 100vw) * 2172 / 2088) calc(var(--alto) * 724 / 84);
+        background-position: calc(var(--ancho-total, 100vw) * -40 / 2088) calc(var(--alto) * -308 / 84);
+        pointer-events: none;
+      }
+
       .abuelo-scroll {
         height: 400vh;
       }
@@ -115,10 +133,11 @@
     <header class="paco-header" aria-label="Caramelos Paco">
       <img class="paco-wordmark" src="Imágenes/texto paco.png" alt="Caramelos Paco" />
     </header>
+    <div class="regaliz-progreso" aria-hidden="true"></div>
 
     <main class="abuelo-scroll">
       <div class="abuelo-stage">
-        <a class="paco-boton paco-boton--historia" href="Historia.html">Conocer la historia<br />de Caramelos Paco</a>
+        <a class="paco-boton paco-boton--catalogo" href="#">Ver el catálogo<br />de Paco</a>
         <model-viewer
           id="abuelo"
           class="abuelo-model"
@@ -133,13 +152,14 @@
             <div class="update-bar"></div>
           </div>
         </model-viewer>
-        <a class="paco-boton paco-boton--catalogo" href="#">Ver el catálogo<br />de Paco</a>
+        <a class="paco-boton paco-boton--historia" href="Historia.html">Conocer la historia<br />de Caramelos Paco</a>
       </div>
     </main>
 
     <script>
       // El abuelo da dos vueltas completas (izquierda a derecha) a lo largo del scroll.
       const abuelo = document.querySelector("#abuelo");
+      const regaliz = document.querySelector(".regaliz-progreso");
       const botones = document.querySelectorAll(".paco-boton");
       const vueltas = 2;
 
@@ -157,7 +177,11 @@
 
       function updateAbueloRotation() {
         const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-        const progress = maxScroll > 0 ? window.scrollY / maxScroll : 0;
+        const progress = maxScroll > 0 ? Math.min(1, window.scrollY / maxScroll) : 0;
+        // El regaliz crece con el scroll hasta ocupar todo el ancho al llegar al final.
+        const anchoTotal = document.documentElement.clientWidth;
+        regaliz.style.setProperty("--ancho-total", `${anchoTotal}px`);
+        regaliz.style.width = `${progress * anchoTotal}px`;
         // Gira la cámara alrededor del centro del modelo: el abuelo rota sobre su propio eje.
         abuelo.setAttribute("camera-orbit", `${-progress * 360 * vueltas}deg 75deg auto`);
 
