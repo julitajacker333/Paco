@@ -3,600 +3,164 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="La historia de Caramelos Paco desde 1934." />
     <title>Caramelos Paco — Historia</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
-    <script>
-      // La configuración va después de cargar Tailwind para que no se sobrescriba.
-      tailwind.config = {
-        theme: {
-          extend: {
-            colors: {
-              azulPaco: "rgb(0, 85, 255)",
-            },
-          },
-        },
-      };
-    </script>
-    <style>
-      /* Barra de progreso de regaliz pegada bajo la barra azul: crece con el scroll horizontal.
-         La imagen (2172×724) tiene mucho margen transparente; el regaliz está entre
-         x 40–2128 e y 308–392, así que se escala y desplaza para mostrar solo esa franja. */
-      .regaliz-progreso {
-        --alto: 22px;
-        position: fixed;
-        top: 40px;
-        left: 0;
-        z-index: 9;
-        width: 0;
-        height: var(--alto);
-        background-image: url("Imágenes/Regaliz rojo retorcido brillante.png");
-        background-repeat: no-repeat;
-        background-size: calc(var(--ancho-total, 100vw) * 2172 / 2088) calc(var(--alto) * 724 / 84);
-        background-position: calc(var(--ancho-total, 100vw) * -40 / 2088) calc(var(--alto) * -308 / 84);
-        pointer-events: none;
-      }
 
-      /* Respaldo por si Tailwind no carga. */
-      .bg-azulPaco {
-        background-color: rgb(0, 85, 255);
-      }
+    <!-- Hoja de estilos propia (va antes de Tailwind para fijar el orden de las capas). -->
+    <link rel="stylesheet" href="css/styles.css" />
 
-      body {
-        margin: 0;
-        min-height: 100vh;
-        background: rgb(254, 253, 245);
-        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-      }
-
-      .paco-header {
-        position: fixed;
-        inset: 0 0 auto;
-        z-index: 10;
-        height: 40px;
-      }
-
-      .paco-wordmark {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: 180px;
-        height: 36px;
-        object-fit: contain;
-        transform: translate(-50%, -50%);
-      }
-
-      main {
-        display: flex;
-        flex-direction: column;
-        height: 100vh;
-        padding-top: 40px;
-        box-sizing: border-box;
-        overflow: hidden;
-      }
-
-      /* Franja de la historia con scroll horizontal. */
-      .historia-track {
-        flex: 1;
-        min-height: 0;
-        display: flex;
-        align-items: stretch;
-        overflow-x: auto;
-        overflow-y: hidden;
-        scrollbar-width: none;
-      }
-
-      .historia-track::-webkit-scrollbar {
-        display: none;
-      }
-
-
-      /* Botones flotando por encima de la foto, sin moverse con el scroll. */
-      .paco-nav {
-        position: fixed;
-        /* Debajo de la barra azul (40px) y del regaliz (22px). */
-        top: 62px;
-        left: 0;
-        right: 0;
-        z-index: 6;
-        pointer-events: none;
-        display: flex;
-        justify-content: center;
-        gap: 12px;
-        padding: 14px 16px;
-      }
-
-      .paco-boton {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 150px;
-        aspect-ratio: 1395 / 453;
-        padding: 0 0.6em;
-        box-sizing: border-box;
-        border-radius: 11px;
-        background: rgb(250, 239, 25);
-        color: rgb(224, 34, 38);
-        font-weight: 700;
-        font-size: 11px;
-        line-height: 1.15;
-        text-align: center;
-        text-transform: uppercase;
-        text-decoration: none;
-        pointer-events: auto;
-        transition:
-          background-color 150ms ease,
-          color 150ms ease;
-      }
-
-      /* Página actual: Historia se queda con el azul. */
-      .paco-boton--historia {
-        background: rgb(0, 85, 255); /* azulPaco */
-        color: rgb(250, 239, 25);
-      }
-
-      /* Bloque de historia: foto a pantalla completa y, a su derecha, el texto. */
-      .historia-bloque {
-        flex: none;
-        height: 100%;
-        margin: 0;
-      }
-
-      /* Foto y columna de texto en la misma fila: el texto siempre a la derecha. */
-      .historia-foto {
-        display: flex;
-        /* La columna de texto mide lo mismo que la foto. */
-        align-items: stretch;
-        gap: 32px;
-        height: 100%;
-        margin: 0;
-      }
-
-      /* La foto cubre todo el ancho de la pantalla y todo el alto disponible
-         (se recorta un poco si hace falta, sin deformarse). */
-      .historia-foto img {
-        display: block;
-        flex: none;
-        width: 100vw;
-        /* Alto exacto del espacio bajo los botones (el script calcula --alto-franja). */
-        height: var(--alto-franja, calc(100vh - 120px));
-        object-fit: cover;
-        object-position: center center;
-      }
-
-      /* Anchos de las columnas de texto (los usa también el fondo de imágenes). */
-      .historia-track {
-        --columna-1: clamp(280px, 32vw, 440px);
-        --columna-2: clamp(280px, 32vw, 440px);
-        --ancho-abuelo: clamp(320px, 38vw, 560px);
-      }
-
-      /* Final de la franja: el abuelo quieto, con el bocadillo a la altura de su boca. */
-      .historia-abuelo {
-        position: relative;
-        z-index: 1;
-        flex: none;
-        width: var(--ancho-abuelo);
-        height: var(--alto-franja, calc(100vh - 120px));
-      }
-
-      .historia-abuelo model-viewer {
-        position: absolute;
-        /* Deja libre arriba la zona de los botones. */
-        top: 90px;
-        right: 0;
-        bottom: 0;
-        left: 0;
-        width: 100%;
-        height: auto;
-        background: transparent;
-        --poster-color: transparent;
-        pointer-events: none;
-      }
-
-      /* Bocadillo hecho a mano (copia de la imagen "Group 5 (2)"): rosa, letras amarillas en
-         Helvetica negrita y cola abajo a la derecha. Queda arriba a la izquierda de la cara,
-         con la punta de la cola en la boca. Ajusta --boca-y (altura) y --boca-x
-         (distancia desde la derecha: más = más a la izquierda) si no cae justo. */
-      .historia-bocadillo {
-        --boca-y: 34%;
-        --boca-x: 60%;
-        --cola: 0.9em;
-        position: absolute;
-        top: var(--boca-y);
-        right: var(--boca-x);
-        z-index: 2;
-        width: max-content;
-        max-width: 60%;
-        margin: 0;
-        padding: 0.85em 1.3em;
-        /* Esquina de abajo a la derecha casi recta para que la cola salga pegada. */
-        border-radius: 0.8em 0.8em 0.15em 0.8em;
-        background: rgb(255, 0, 200);
-        color: rgb(250, 239, 25);
-        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-        font-weight: 700;
-        font-size: clamp(12px, 1.15vw, 17px);
-        line-height: 1.2;
-        text-align: center;
-        /* La punta de la cola (abajo a la derecha, por debajo de la caja) queda en --boca-y. */
-        transform: translateY(calc(-100% - var(--cola))) scale(0.6);
-        transform-origin: 100% calc(100% + var(--cola));
-        opacity: 0;
-        transition:
-          opacity 400ms ease,
-          transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
-      }
-
-      /* Cola del bocadillo: triángulo pegado al borde de abajo, en la esquina derecha.
-         Empieza un poco por dentro de la caja para que no quede ninguna separación. */
-      .historia-bocadillo::after {
-        content: "";
-        position: absolute;
-        top: calc(100% - 0.3em);
-        right: 0;
-        width: 1.6em;
-        height: calc(var(--cola) + 0.3em);
-        background: inherit;
-        clip-path: polygon(0 0, 100% 0, 100% 100%);
-      }
-
-      .historia-bocadillo.is-visible {
-        opacity: 1;
-        transform: translateY(calc(-100% - var(--cola))) scale(1);
-      }
-
-      /* Columnas a la derecha de la foto con los textos. */
-      .historia-lado {
-        flex: none;
-        width: var(--columna-1);
-        padding-right: 40px;
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-      }
-
-      /* Segunda columna: mismo ancho que la primera y texto en azul. */
-      .historia-lado--2 {
-        width: var(--columna-2);
-      }
-
-      .historia-lado--2 .historia-texto,
-      .historia-lado--2 .historia-texto .historia-lateral {
-        color: rgb(0, 85, 255); /* azulPaco */
-      }
-
-      /* Columna de texto: mide lo mismo que la foto. */
-      .historia-texto {
-        flex: 1;
-        margin: 0;
-        /* Arriba deja libre la franja de los botones para que no tapen el texto. */
-        padding: 112px 0 16px;
-        color: rgb(224, 34, 38);
-        font-size: clamp(14px, 1.4vw, 19px);
-        line-height: 1.3;
-        text-align: left;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 0.6em;
-      }
-
-      .historia-texto p {
-        margin: 0;
-      }
-
-      /* Sube un poco el texto: queda a un tercio de la altura en vez de en el centro exacto. */
-      .historia-texto::before,
-      .historia-texto::after {
-        content: "";
-      }
-
-      .historia-texto::before {
-        flex: 1;
-      }
-
-      .historia-texto::after {
-        flex: 2;
-      }
-
-      /* Párrafos rojos de la columna de texto. */
-      .historia-texto .historia-lateral {
-        margin: 0;
-        color: rgb(224, 34, 38);
-        font-size: clamp(14px, 1.4vw, 19px);
-        line-height: 1.3;
-        text-align: left;
-      }
-
-      /* Año y textos: ocultos al principio, aparecen uno detrás de otro con el scroll. */
-      .historia-texto .aparece {
-        opacity: 0;
-        transform: translateY(-8px);
-        transition:
-          opacity 600ms ease,
-          transform 600ms ease;
-      }
-
-      .historia-texto .aparece.is-visible {
-        opacity: 1;
-        transform: none;
-      }
-
-      /* El texto va por encima del fondo de imágenes. */
-      .historia-lado {
-        position: relative;
-        z-index: 1;
-      }
-
-      /* Fondo de imágenes pequeñas repartidas por la zona del texto y la que sigue.
-         Empieza donde acaba la foto (100vw) y llega hasta el final de la franja. */
-      .historia-track {
-        position: relative;
-      }
-
-      .historia-fondo {
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        left: 100vw;
-        width: calc(32px + var(--columna-1) + 32px + var(--columna-2) + 32px + var(--ancho-abuelo));
-        z-index: 0;
-        pointer-events: none;
-        /* Recorta el movimiento para que no alargue la franja. */
-        overflow: hidden;
-      }
-
-      /* Cada imagen: pequeña, girada, y aparece con un "pop" al llegar con el scroll. */
-      .historia-fondo img {
-        position: absolute;
-        width: auto;
-        height: clamp(80px, 15vh, 140px);
-        opacity: 0;
-        transform: translate(-50%, -50%) rotate(var(--giro, 0deg)) scale(0.6);
-        transition:
-          opacity 500ms ease,
-          transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
-      }
-
-      .historia-fondo img.is-visible {
-        opacity: 1;
-        transform: translate(-50%, -50%) rotate(var(--giro, 0deg)) scale(1);
-      }
-
-      /* Movimiento con el scroll (lo calcula el script). Va aparte del transform
-         para que el "pop" de aparición no se repita en cada movimiento. */
-      .historia-fondo img {
-        translate: var(--mx, 0px) var(--my, 0px);
-        rotate: var(--balanceo, 0deg);
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        .historia-fondo img {
-          translate: none;
-          rotate: none;
-        }
-      }
-
-      .paco-boton--catalogo:hover,
-      .paco-boton--catalogo:focus-visible {
-        background: rgb(255, 0, 200);
-        color: rgb(250, 239, 25);
+    <!-- Tailwind CSS v4 (Play CDN) con el sistema de diseño de Caramelos Paco. -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme static {
+        --color-rojo-paco: rgb(224 34 38);
+        --color-azul-paco: rgb(0 85 255);
+        --color-amarillo-paco: rgb(250 239 25);
+        --color-rosa-paco: rgb(255 0 200);
+        --color-crema-paco: rgb(254 253 245);
+        --font-paco: "Helvetica Neue", Helvetica, Arial, sans-serif;
       }
     </style>
+
+    <!-- model-viewer, GSAP + ScrollTrigger y Lenis. -->
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+    <script defer src="https://unpkg.com/lenis@1.3.32/dist/lenis.min.js"></script>
+    <script defer src="js/comun.js"></script>
+    <script defer src="js/historia.js"></script>
   </head>
-  <body>
-    <header class="paco-header bg-azulPaco" aria-label="Caramelos Paco">
-      <a href="index.html">
-        <img class="paco-wordmark" src="Imágenes/texto paco.png" alt="Caramelos Paco — Volver al inicio" />
+  <body class="pagina-historia bg-crema-paco font-paco">
+    <header class="paco-header bg-azul-paco">
+      <a href="index.html" aria-label="Caramelos Paco, volver al inicio">
+        <img class="paco-wordmark" src="Imágenes/texto paco.png" alt="Caramelos Paco" />
       </a>
+
+      <nav aria-label="Menú principal">
+        <button
+          class="menu-boton"
+          type="button"
+          aria-expanded="false"
+          aria-controls="menu-lista"
+          aria-label="Abrir menú"
+        >
+          <span class="menu-boton__linea"></span>
+          <span class="menu-boton__linea"></span>
+          <span class="menu-boton__linea"></span>
+        </button>
+        <ul
+          id="menu-lista"
+          class="menu-lista absolute right-2 top-full mt-2 hidden w-[min(calc(100vw_-_16px),240px)] flex-col gap-1"
+        >
+          <li>
+            <a class="menu-enlace" href="#inicio" aria-current="page">Conocer la historia<br />de Caramelos Paco</a>
+          </li>
+          <li><a class="menu-enlace" href="index.html">Página principal</a></li>
+          <li>
+            <a class="menu-enlace menu-enlace--catalogo" href="#">Ver el catálogo<br />de Paco</a>
+          </li>
+        </ul>
+      </nav>
     </header>
     <div class="regaliz-progreso" aria-hidden="true"></div>
 
-    <main>
-      <nav class="paco-nav" aria-label="Secciones">
+    <main id="contenido">
+      <h1 class="solo-lectores">Historia de Caramelos Paco</h1>
+
+      <nav class="paco-nav" aria-label="Secciones de la web">
         <a class="paco-boton paco-boton--catalogo" href="#">Ver el catálogo<br />de Paco</a>
-        <a class="paco-boton paco-boton--historia" href="Historia.html" aria-current="page"
-          >Conocer la historia<br />de Caramelos Paco</a
-        >
+        <a class="paco-boton paco-boton--despide" href="#despedida">Paco se despide</a>
       </nav>
 
-      <div class="historia-track">
-      <section class="historia-bloque" aria-label="Historia 1934-1936">
-        <figure class="historia-foto">
-          <img
-            src="Imágenes/fotos antiguas4.jpg"
-            alt="Fachada de Caramelos Paco, en el número 55, junto a la Sastrería López Llorente"
-          />
-          <figcaption class="historia-lado">
-            <div class="historia-texto">
-              <p class="aparece">En 1934 nace la tienda. Y en 1936 comienza a especializarse en caramelos y bombones.</p>
-              <p class="historia-lateral aparece">
-                En 1936 comienza Caramelos Paco y se convierte en la primera tienda de la capital
-                dedicada en exclusiva a la venta de caramelos y bombones.
-              </p>
-              <p class="historia-lateral aparece">
-                El fundador de Caramelos Paco no fue ajeno a aquello de que durante la posguerra la
-                falta de medios se suplía con imaginación y fue así como poco a poco comenzó a
-                convertirse en un afamado comerciante de caramelos al que venían a comprar desde
-                numerosos rincones de la capital, quienes habían oído hablar del gran surtido de
-                caramelos de su establecimiento.
-              </p>
-            </div>
-          </figcaption>
-          <div class="historia-lado historia-lado--2">
-            <div class="historia-texto">
-              <p class="historia-lateral aparece">
-                Desde el primer momento la intención fue expandir Caramelos Paco: llegó a abrir una
-                fábrica de caramelos en Cuba y a exportar hasta el “País del Sol Naciente”.
-              </p>
-              <p class="historia-lateral aparece">
-                Bajo la dirección de D. Francisco Moreno Vicente se abrió la tienda de disfraces, con
-                piñatas y globos, y años antes se había creado en Madrid un taller de figuritas de
-                azúcar glas.
-              </p>
-              <p class="historia-lateral aparece">
-                Hoy Caramelos Paco es un referente entre los fabricantes españoles, pionero en
-                caramelos sin azúcar y sin alérgenos. D. Francisco Moreno Herguido, la tercera
-                generación, mantiene la tradición: tratar a los clientes “entre algodones de azúcar”
-                con los caramelos más novedosos.
-              </p>
-            </div>
-          </div>
-          <div class="historia-abuelo">
-            <model-viewer
-              src="Imágenes/abuelo.gltf"
-              alt="Abuelo de Caramelos Paco"
-              camera-orbit="0deg 75deg auto"
-              camera-target="auto auto auto"
-              interaction-prompt="none"
-              disable-zoom
-              disable-pan
-              tone-mapping="neutral"
-              shadow-intensity="1"
-            ></model-viewer>
-            <p class="historia-bocadillo">Gracias por la visita<br />¡Hasta la próxima!</p>
-          </div>
-        </figure>
+      <!-- Sección fijada: la franja avanza en horizontal con el scroll. -->
+      <section class="historia-pin" id="inicio" aria-label="Historia 1934 hasta hoy">
+        <div class="historia-track">
+          <article class="historia-bloque">
+            <figure class="historia-foto">
+              <img
+                src="Imágenes/fotos antiguas4.jpg"
+                alt="Fachada de Caramelos Paco, en el número 55, junto a la Sastrería López Llorente"
+              />
+
+              <figcaption class="historia-lado" id="fundacion">
+                <div class="historia-texto">
+                  <p class="aparece">
+                    En 1934 nace la tienda. Y en 1936 comienza a especializarse en caramelos y
+                    bombones.
+                  </p>
+                  <p class="aparece">
+                    En 1936 comienza Caramelos Paco y se convierte en la primera tienda de la
+                    capital dedicada en exclusiva a la venta de caramelos y bombones.
+                  </p>
+                  <p class="aparece">
+                    El fundador de Caramelos Paco no fue ajeno a aquello de que durante la
+                    posguerra la falta de medios se suplía con imaginación y fue así como poco a
+                    poco comenzó a convertirse en un afamado comerciante de caramelos al que
+                    venían a comprar desde numerosos rincones de la capital, quienes habían oído
+                    hablar del gran surtido de caramelos de su establecimiento.
+                  </p>
+                </div>
+              </figcaption>
+
+              <section class="historia-lado historia-lado--2" id="expansion" aria-label="Expansión">
+                <div class="historia-texto">
+                  <p class="aparece">
+                    Desde el primer momento la intención fue expandir Caramelos Paco: llegó a abrir
+                    una fábrica de caramelos en Cuba y a exportar hasta el “País del Sol Naciente”.
+                  </p>
+                  <p class="aparece">
+                    Bajo la dirección de D. Francisco Moreno Vicente se abrió la tienda de
+                    disfraces, con piñatas y globos, y años antes se había creado en Madrid un
+                    taller de figuritas de azúcar glas.
+                  </p>
+                  <p class="aparece">
+                    Hoy Caramelos Paco es un referente entre los fabricantes españoles, pionero en
+                    caramelos sin azúcar y sin alérgenos. D. Francisco Moreno Herguido, la tercera
+                    generación, mantiene la tradición: tratar a los clientes “entre algodones de
+                    azúcar” con los caramelos más novedosos.
+                  </p>
+                </div>
+              </section>
+
+              <aside class="historia-abuelo" id="despedida" aria-label="Despedida">
+                <model-viewer
+                  id="abuelo-despedida"
+                  src="Imágenes/abuelo.gltf"
+                  alt="Abuelo de Caramelos Paco"
+                  camera-orbit="0deg 75deg auto"
+                  camera-target="auto auto auto"
+                  interaction-prompt="none"
+                  disable-zoom
+                  disable-pan
+                  tone-mapping="neutral"
+                  shadow-intensity="1"
+                >
+                  <!-- Oculta la barra de carga por defecto: usamos nuestra propia pantalla de carga. -->
+                  <div slot="progress-bar"></div>
+                </model-viewer>
+
+                <!-- Pantalla de carga propia del modelo 3D. -->
+                <div
+                  class="cargador-modelo"
+                  data-cargador-de="abuelo-despedida"
+                  role="status"
+                  aria-busy="true"
+                >
+                  <span class="cargador-modelo__caramelo" aria-hidden="true"></span>
+                  <span class="cargador-modelo__texto">Cargando <span data-porcentaje>0</span>%</span>
+                  <span class="cargador-modelo__barra" aria-hidden="true"><span data-barra></span></span>
+                </div>
+
+                <p class="historia-bocadillo">Gracias por la visita<br />¡Hasta la próxima!</p>
+              </aside>
+            </figure>
+          </article>
+        </div>
       </section>
-      </div>
     </main>
 
-    <script>
-      // Scroll horizontal: la rueda del ratón (arriba/abajo) mueve la franja a izquierda/derecha.
-      const historiaTrack = document.querySelector(".historia-track");
-
-      window.addEventListener(
-        "wheel",
-        (evento) => {
-          if (Math.abs(evento.deltaY) > Math.abs(evento.deltaX)) {
-            evento.preventDefault();
-            historiaTrack.scrollLeft += evento.deltaY;
-          }
-        },
-        { passive: false },
-      );
-
-      // Alto de la franja = lo que queda de pantalla bajo la barra y los botones.
-      function ajustarAltoFranja() {
-        const alto = window.innerHeight - historiaTrack.getBoundingClientRect().top;
-        document.documentElement.style.setProperty("--alto-franja", `${alto}px`);
-      }
-
-      window.addEventListener("resize", ajustarAltoFranja);
-      window.addEventListener("load", ajustarAltoFranja);
-      ajustarAltoFranja();
-
-      // En cada columna, los párrafos aparecen uno detrás de otro según la columna entra en pantalla:
-      // el primero cuando ha entrado un 15% de la columna y el último cuando ha entrado un 85%.
-      const columnasTexto = Array.from(document.querySelectorAll(".historia-lado"));
-
-      function mostrarTextos() {
-        columnasTexto.forEach((columna) => {
-          const parrafos = columna.querySelectorAll(".aparece");
-          const bordeIzquierdo = columna.getBoundingClientRect().left;
-          const entrado = (window.innerWidth - bordeIzquierdo) / columna.offsetWidth;
-          parrafos.forEach((parrafo, indice) => {
-            const umbral = parrafos.length > 1 ? 0.15 + (0.7 * indice) / (parrafos.length - 1) : 0.3;
-            parrafo.classList.toggle("is-visible", entrado >= umbral);
-          });
-        });
-      }
-
-      historiaTrack.addEventListener("scroll", mostrarTextos, { passive: true });
-      window.addEventListener("resize", mostrarTextos);
-      mostrarTextos();
-
-      // Fondo de imágenes pequeñas: se reparten a lo largo de la zona del texto y la siguiente,
-      // y cada una aparece cuando llega a la pantalla con el scroll.
-      const imagenesFondo = [
-        "logo azul.png",
-        "logo rosa.png",
-        "logo rojo.png",
-        "logo amarillo.png",
-        "rana.png",
-        "huevo.png",
-        "fresa.png",
-        "llave ácida.png",
-        "cereza.png",
-        "beso azul.png",
-      ];
-      const historiaFondo = document.createElement("div");
-      historiaFondo.className = "historia-fondo";
-      historiaFondo.setAttribute("aria-hidden", "true");
-      historiaTrack.appendChild(historiaFondo);
-
-      const elementosFondo = imagenesFondo
-        .sort(() => Math.random() - 0.5)
-        .map((archivo, indice, lista) => {
-          const imagen = document.createElement("img");
-          imagen.src = `Imágenes/${archivo}`;
-          imagen.alt = "";
-          // Repartidas a lo ancho (una por tramo, con algo de azar) y a distintas alturas,
-          // sin subir a la zona de los botones de arriba.
-          const x = 6 + ((indice + 0.2 + Math.random() * 0.6) / lista.length) * 82;
-          const y = 22 + Math.random() * 68;
-          imagen.style.left = `${x}%`;
-          imagen.style.top = `${y}%`;
-          imagen.style.setProperty("--giro", `${Math.round((Math.random() - 0.5) * 40)}deg`);
-          // Datos para su movimiento propio con el scroll.
-          imagen.dataset.velocidad = String(0.06 + Math.random() * 0.14); // parallax horizontal
-          imagen.dataset.fase = String(Math.random() * Math.PI * 2); // para que no floten a la vez
-          historiaFondo.appendChild(imagen);
-          return imagen;
-        });
-
-      function mostrarFondo() {
-        const limite = window.innerWidth - 40;
-        const desplazamiento = historiaTrack.scrollLeft;
-        elementosFondo.forEach((imagen) => {
-          imagen.classList.toggle("is-visible", imagen.getBoundingClientRect().left < limite);
-
-          // Se mueven un poco con el scroll: van algo más lentas que la página (parallax),
-          // flotan arriba y abajo y se balancean.
-          const velocidad = Number(imagen.dataset.velocidad);
-          const fase = Number(imagen.dataset.fase);
-          const onda = Math.sin(desplazamiento / 180 + fase);
-          imagen.style.setProperty("--mx", `${desplazamiento * velocidad}px`);
-          imagen.style.setProperty("--my", `${onda * 14}px`);
-          imagen.style.setProperty("--balanceo", `${onda * 8}deg`);
-        });
-      }
-
-      historiaTrack.addEventListener("scroll", mostrarFondo, { passive: true });
-      window.addEventListener("resize", mostrarFondo);
-      mostrarFondo();
-
-      // El bocadillo del abuelo aparece cuando el abuelo ya ha entrado en pantalla.
-      const abueloFinal = document.querySelector(".historia-abuelo");
-      const bocadillo = document.querySelector(".historia-bocadillo");
-
-      function mostrarBocadillo() {
-        const bordeIzquierdo = abueloFinal.getBoundingClientRect().left;
-        bocadillo.classList.toggle(
-          "is-visible",
-          bordeIzquierdo < window.innerWidth - abueloFinal.offsetWidth * 0.7,
-        );
-      }
-
-      historiaTrack.addEventListener("scroll", mostrarBocadillo, { passive: true });
-      window.addEventListener("resize", mostrarBocadillo);
-      mostrarBocadillo();
-
-      // El regaliz crece con el scroll horizontal hasta ocupar todo el ancho al llegar al final.
-      const regaliz = document.querySelector(".regaliz-progreso");
-
-      function actualizarRegaliz() {
-        const scrollMaximo = historiaTrack.scrollWidth - historiaTrack.clientWidth;
-        const progreso = scrollMaximo > 0 ? Math.min(1, historiaTrack.scrollLeft / scrollMaximo) : 0;
-        const anchoTotal = document.documentElement.clientWidth;
-        regaliz.style.setProperty("--ancho-total", `${anchoTotal}px`);
-        regaliz.style.width = `${progreso * anchoTotal}px`;
-      }
-
-      historiaTrack.addEventListener("scroll", actualizarRegaliz, { passive: true });
-      window.addEventListener("resize", actualizarRegaliz);
-      actualizarRegaliz();
-    </script>
+    <footer class="solo-lectores">
+      <p>© Caramelos Paco</p>
+    </footer>
   </body>
 </html>
