@@ -396,6 +396,8 @@
     --columna-1: clamp(280px, 32vw, 440px);
     --columna-2: clamp(280px, 32vw, 440px);
     --ancho-abuelo: clamp(320px, 38vw, 560px);
+    /* El recuadro del año mide lo mismo que el texto azul. */
+    --ancho-contador: calc(var(--columna-2) - 40px);
     position: relative;
     flex: 1;
     min-height: 0;
@@ -481,15 +483,76 @@
     margin: 0;
   }
 
-  /* La foto cubre todo el ancho de la pantalla y todo el alto disponible
-     (se recorta un poco si hace falta, sin deformarse). */
-  .pagina-historia .historia-foto > img {
-    display: block;
+  /* Inicio de la franja: cuatro fotos antiguas apiladas en el centro de la pantalla.
+     Cada una lleva detrás un recuadro de color y queda un poco más abajo que la
+     anterior, para que se vea una rayita de color de las de debajo.
+     Su llegada (desde abajo, alternando izquierda y derecha) la anima GSAP. */
+  .pagina-historia .historia-fotos {
+    position: relative;
     flex: none;
     width: var(--ancho-foto);
     height: var(--alto-franja);
+  }
+
+  .pagina-historia .historia-postal {
+    --ancho-postal: min(86vw, 880px, calc((var(--alto-franja) - 210px) * 1.75));
+    --paso: clamp(10px, 1.8vh, 16px);
+    position: absolute;
+    left: 50%;
+    /* Centradas en el hueco que dejan los botones de arriba. */
+    top: calc(50% + 44px + (var(--i, 0) - 1.5) * var(--paso));
+    translate: -50% -50%;
+    width: var(--ancho-postal);
+    padding: calc(var(--ancho-postal) * 0.058);
+    box-sizing: border-box;
+    border-radius: calc(var(--ancho-postal) * 0.025);
+  }
+
+  .pagina-historia .historia-postal:nth-child(2) {
+    --i: 1;
+  }
+
+  .pagina-historia .historia-postal:nth-child(3) {
+    --i: 2;
+  }
+
+  .pagina-historia .historia-postal:nth-child(4) {
+    --i: 3;
+  }
+
+  .pagina-historia .historia-postal img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 2 / 1;
     object-fit: cover;
-    object-position: center center;
+  }
+
+  .pagina-historia .historia-postal--rosa {
+    background: var(--color-rosa-paco, rgb(255, 0, 200));
+  }
+
+  .pagina-historia .historia-postal--turquesa {
+    background: var(--color-turquesa-paco, rgb(38, 215, 219));
+  }
+
+  .pagina-historia .historia-postal--turquesa img {
+    object-position: 50% 15%;
+  }
+
+  .pagina-historia .historia-postal--amarillo {
+    background: var(--color-amarillo-paco, rgb(250, 239, 25));
+  }
+
+  .pagina-historia .historia-postal--amarillo img {
+    object-position: 50% 35%;
+  }
+
+  .pagina-historia .historia-postal--azul {
+    background: var(--color-azul-paco, rgb(0, 85, 255));
+  }
+
+  .pagina-historia .historia-postal--azul img {
+    object-position: 50% 60%;
   }
 
   /* Columnas de texto. */
@@ -515,6 +578,9 @@
     padding: 112px 0 16px;
     color: var(--color-rojo-paco, rgb(224, 34, 38));
     font-size: clamp(14px, 1.4vw, 19px);
+    /* Un poco más gruesa: una sombra de menos de medio píxel del mismo color
+       ensancha el trazo sin que se vea doble. */
+    text-shadow: 0.4px 0 0 currentColor;
     line-height: 1.3;
     text-align: left;
     display: flex;
@@ -544,6 +610,80 @@
   /* Segunda columna en azul. */
   .pagina-historia .historia-lado--2 .historia-texto {
     color: var(--color-azul-paco, rgb(0, 85, 255));
+  }
+
+  /* Contador entre el texto azul y el abuelo: un recuadro del mismo tamaño
+     que el bloque de texto azul (--alto-texto lo mide el script), en azul claro, con el año
+     en rodillos que suben, de 1936 a 2026. Llega desde abajo, como las fotos. */
+  .pagina-historia .historia-contador {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: var(--ancho-contador);
+    /* Misma estructura que .historia-texto, para quedar a la misma altura. */
+    display: flex;
+    flex-direction: column;
+    padding: 112px 0 16px;
+    /* Más pegado al texto azul y al bocadillo de Paco. */
+    margin: 0 -40px 0 -32px;
+    box-sizing: border-box;
+  }
+
+  .pagina-historia .historia-contador::before {
+    content: "";
+    flex: 1;
+  }
+
+  .pagina-historia .historia-contador::after {
+    content: "";
+    flex: 2;
+  }
+
+  .pagina-historia .historia-contador__caja {
+    flex: none;
+    height: var(--alto-texto, 22em);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 18px;
+    background: var(--color-turquesa-paco, rgb(38, 215, 219));
+    color: var(--color-amarillo-paco, rgb(250, 239, 25));
+    font-size: calc(var(--ancho-contador) * 0.36);
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+  }
+
+  /* Ventana de los rodillos: las cifras de arriba y de abajo se difuminan. */
+  .pagina-historia .historia-contador__cifras {
+    display: flex;
+    align-self: stretch;
+    align-items: center;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 32%, #000 68%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 32%, #000 68%, transparent);
+  }
+
+  .pagina-historia .historia-contador__rodillo {
+    position: relative;
+    align-self: stretch;
+    width: 0.6em;
+  }
+
+  /* Tira de cifras: la cifra que toca queda en el centro; GSAP la sube. */
+  .pagina-historia .historia-contador__tira {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(50% - 0.6em);
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .pagina-historia .historia-contador__tira span {
+    height: 1.2em;
+    line-height: 1.2em;
   }
 
   /* Final de la franja: el abuelo quieto, con el bocadillo a la altura de su boca. */
@@ -621,7 +761,8 @@
     bottom: 0;
     left: var(--ancho-foto);
     width: calc(
-      32px + var(--columna-1) + 32px + var(--columna-2) + 32px + var(--ancho-abuelo)
+      32px + var(--columna-1) + 32px + var(--columna-2) + 32px + var(--ancho-contador) + 32px +
+        var(--ancho-abuelo)
     );
     z-index: 0;
     pointer-events: none;
@@ -639,6 +780,38 @@
     scale: var(--escala, 1);
     translate: var(--mx, 0px) var(--my, 0px);
     rotate: var(--balanceo, 0deg);
+  }
+
+  /* Recuadro de color detrás de algunas imágenes del fondo (lo crea el script).
+     Crece desde el centro (--escala) y se mueve con su imagen (--mx, --my). */
+  .pagina-historia .historia-recuadro {
+    position: absolute;
+    width: clamp(88px, 16vh, 150px);
+    aspect-ratio: 1;
+    border-radius: 10px;
+    scale: var(--escala, 1);
+    translate: var(--mx, 0px) var(--my, 0px);
+    rotate: var(--balanceo, 0deg);
+  }
+
+  .pagina-historia .historia-recuadro--amarillo {
+    background: var(--color-amarillo-paco, rgb(250, 239, 25));
+  }
+
+  .pagina-historia .historia-recuadro--rosa {
+    background: var(--color-rosa-paco, rgb(255, 0, 200));
+  }
+
+  .pagina-historia .historia-recuadro--turquesa {
+    background: var(--color-turquesa-paco, rgb(38, 215, 219));
+  }
+
+  .pagina-historia .historia-recuadro--verde {
+    background: var(--color-verde-paco, rgb(36, 221, 36));
+  }
+
+  .pagina-historia .historia-recuadro--naranja {
+    background: var(--color-naranja-paco, rgb(244, 138, 11));
   }
 
   /* ================= CARGA (carga.html) ================= */
@@ -695,21 +868,15 @@
       gap: 4px;
     }
 
-    /* Historia: la foto no se recorta tanto y se ve su mitad derecha
-       (ancho = mitad del ancho de la foto a toda la altura; 1200×628). */
-    .pagina-historia {
-      --ancho-foto: calc(var(--alto-franja) * 1200 / 628 / 2);
-    }
-
-    .pagina-historia .historia-foto > img {
-      object-position: right center;
-    }
-
     /* Texto más grande y columnas casi del ancho de la pantalla. */
     .pagina-historia .historia-track {
       --columna-1: min(88vw, 360px);
       --columna-2: min(88vw, 360px);
       --ancho-abuelo: 100vw;
+    }
+
+    .pagina-historia .historia-contador {
+      margin: 0;
     }
 
     .pagina-historia .historia-texto {
@@ -782,7 +949,8 @@
       scroll-behavior: auto !important;
     }
 
-    .pagina-historia .historia-fondo img {
+    .pagina-historia .historia-fondo img,
+    .pagina-historia .historia-recuadro {
       translate: none;
       rotate: none;
     }

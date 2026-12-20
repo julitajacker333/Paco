@@ -16,6 +16,9 @@
         --color-amarillo-paco: rgb(250 239 25);
         --color-rosa-paco: rgb(255 0 200);
         --color-crema-paco: rgb(254 253 245);
+        --color-turquesa-paco: rgb(38 215 219);
+        --color-verde-paco: rgb(36 221 36);
+        --color-naranja-paco: rgb(244 138 11);
         --font-paco: "Helvetica Neue", Helvetica, Arial, sans-serif;
       }
     </style>
@@ -65,7 +68,7 @@
       <h1 class="solo-lectores">Historia de Caramelos Paco</h1>
 
       <nav class="paco-nav" aria-label="Secciones de la web">
-        <a class="paco-boton paco-boton--catalogo" href="#">Ver el catálogo<br />de Paco</a>
+        <a class="paco-boton paco-boton--catalogo" href="#">Ver el archivo<br />de Paco</a>
         <a class="paco-boton paco-boton--despide" href="#despedida">Paco se despide</a>
       </nav>
 
@@ -73,10 +76,34 @@
         <div class="historia-track">
           <article class="historia-bloque">
             <figure class="historia-foto">
-              <img
-                src="Imágenes/fotos antiguas4.jpg"
-                alt="Fachada de Caramelos Paco, en el número 55, junto a la Sastrería López Llorente"
-              />
+              <!-- Cuatro fotos antiguas con un recuadro de color detrás: van llegando
+                   con el scroll y se apilan en el centro antes del scroll horizontal. -->
+              <div class="historia-fotos">
+                <div class="historia-postal historia-postal--rosa">
+                  <img
+                    src="Imágenes/fotos antiguas6.jpg"
+                    alt="Dependientes atendiendo en el mostrador de Caramelos Paco, lleno de tarros y caramelos"
+                  />
+                </div>
+                <div class="historia-postal historia-postal--turquesa">
+                  <img
+                    src="Imágenes/fotos antiguas.png"
+                    alt="Escaparate de Caramelos Paco con el toldo y gente mirando los caramelos"
+                  />
+                </div>
+                <div class="historia-postal historia-postal--amarillo">
+                  <img
+                    src="Imágenes/fotos antiguas5.jpg"
+                    alt="Interior de Bombones Paco con clientes haciendo cola en el mostrador"
+                  />
+                </div>
+                <div class="historia-postal historia-postal--azul">
+                  <img
+                    src="Imágenes/fotos antiguas4.jpg"
+                    alt="Fachada de Caramelos Paco, en el número 55, junto a la Sastrería López Llorente"
+                  />
+                </div>
+              </div>
 
               <figcaption class="historia-lado" id="fundacion">
                 <div class="historia-texto">
@@ -117,6 +144,14 @@
                   </p>
                 </div>
               </section>
+
+              <!-- Contador: de 1936 (nace Caramelos Paco) hasta hoy. -->
+              <div class="historia-contador">
+                <p class="solo-lectores">Desde 1936 hasta 2026</p>
+                <div class="historia-contador__caja" aria-hidden="true" data-desde="1936" data-hasta="2026">
+                  <span class="historia-contador__cifras">2026</span>
+                </div>
+              </div>
 
               <aside class="historia-abuelo" id="despedida" aria-label="Despedida">
                 <model-viewer
