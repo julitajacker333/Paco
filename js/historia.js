@@ -1,13 +1,4 @@
-/* =====================================================================
-   Historia (Historia.html)
-   - La sección se fija (pin, con scrub). Primero llegan y se apilan cuatro
-     fotos antiguas (timeline) y, cuando están las cuatro, la franja avanza
-     en horizontal con el scroll vertical.
-   - Los párrafos, las imágenes pequeñas del fondo y el bocadillo del abuelo
-     aparecen al entrar en pantalla (toggleActions).
-   - Sin animaciones (movimiento reducido): todo visible y la franja se
-     recorre con su propio scroll horizontal.
-   ===================================================================== */
+
 (() => {
   const { reducirMovimiento, hayGSAP, ponerRegaliz, registrarAncla } = window.Paco;
 
@@ -17,7 +8,7 @@
   const abueloFinal = document.querySelector(".historia-abuelo");
   const bocadillo = document.querySelector(".historia-bocadillo");
 
-  /* ---------- Fondo de imágenes pequeñas ---------- */
+
   const imagenesFondo = [
     "logo azul.png",
     "logo rosa.png",
@@ -30,7 +21,7 @@
     "cereza.png",
     "beso azul.png",
   ];
-  // Color del recuadro que llevan detrás algunas imágenes (uno que contraste con ella).
+ 
   const colorRecuadro = {
     "logo azul.png": "amarillo",
     "logo rosa.png": "verde",
@@ -54,19 +45,18 @@
       const imagen = document.createElement("img");
       imagen.src = `Imágenes/${archivo}`;
       imagen.alt = "";
-      // Repartidas a lo ancho (una por tramo, con algo de azar) y a distintas alturas,
-      // sin subir a la zona de los botones de arriba.
+      
       const x = 6 + ((indice + 0.2 + Math.random() * 0.6) / lista.length) * 82;
       const y = 22 + Math.random() * 68;
       const giro = Math.round((Math.random() - 0.5) * 40);
       imagen.style.left = `${x}%`;
       imagen.style.top = `${y}%`;
       imagen.style.transform = `translate(-50%, -50%) rotate(${giro}deg)`;
-      // Datos para su movimiento propio con el scroll.
-      imagen.dataset.velocidad = String(0.06 + Math.random() * 0.14); // parallax horizontal
-      imagen.dataset.fase = String(Math.random() * Math.PI * 2); // para que no floten a la vez
+      
+      imagen.dataset.velocidad = String(0.06 + Math.random() * 0.14); 
+      imagen.dataset.fase = String(Math.random() * Math.PI * 2); 
 
-      // Una de cada dos lleva detrás un recuadro de color, algo más girado.
+      
       if (indice % 2 === 0) {
         const recuadro = document.createElement("span");
         recuadro.className = `historia-recuadro historia-recuadro--${colorRecuadro[archivo]}`;
@@ -81,16 +71,16 @@
       return imagen;
     });
 
-  // Distancia que recorre la franja de principio a fin.
+ 
   const distancia = () => Math.max(0, track.scrollWidth - track.clientWidth);
 
-  // Posición horizontal para centrar un elemento de la franja en pantalla.
+  
   function posicionEnFranja(elemento) {
     const centrado = elemento.offsetLeft - (window.innerWidth - elemento.offsetWidth) / 2;
     return Math.max(0, Math.min(distancia(), centrado));
   }
 
-  /* ---------- Recuadro del año: mismo alto que el bloque de texto azul ---------- */
+ 
   const cajaAnio = document.querySelector(".historia-contador__caja");
   const textoAzul = document.querySelector(".historia-lado--2 .historia-texto");
   function medirTextoAzul() {
@@ -108,11 +98,11 @@
     new ResizeObserver(medirTextoAzul).observe(textoAzul);
   }
 
-  /* ================= Sin animaciones ================= */
+  
   if (reducirMovimiento || !hayGSAP) {
     track.classList.add("is-nativo");
 
-    // La rueda del ratón (arriba/abajo) mueve la franja a izquierda/derecha, sin suavizado.
+    
     window.addEventListener(
       "wheel",
       (evento) => {
@@ -132,7 +122,7 @@
     window.addEventListener("resize", actualizar);
     actualizar();
 
-    // Los enlaces del menú llevan a su punto de la franja.
+    
     registrarAncla((elemento) => {
       if (!track.contains(elemento)) {
         return null;
@@ -143,9 +133,7 @@
     return;
   }
 
-  /* ================= Con animaciones (GSAP) ================= */
-  // Movimiento propio de las imágenes pequeñas: algo más lentas que la página
-  // (parallax), flotan arriba y abajo y se balancean.
+  
   function moverFondo(desplazamiento) {
     elementosFondo.forEach((imagen) => {
       const velocidad = Number(imagen.dataset.velocidad);
@@ -154,7 +142,7 @@
       imagen.style.setProperty("--mx", `${desplazamiento * velocidad}px`);
       imagen.style.setProperty("--my", `${onda * 14}px`);
       imagen.style.setProperty("--balanceo", `${onda * 8}deg`);
-      // El recuadro acompaña a su imagen (se balancea un poco menos).
+      
       if (imagen.recuadro) {
         imagen.recuadro.style.setProperty("--mx", `${desplazamiento * velocidad}px`);
         imagen.recuadro.style.setProperty("--my", `${onda * 14}px`);
@@ -163,13 +151,11 @@
     });
   }
 
-  /* ---------- Fotos antiguas del principio (timeline) ----------
-     Llegan una a una desde abajo, alternando izquierda y derecha, y se
-     quedan apiladas en el centro. La timeline está en pausa: la mueve el scroll. */
+
   const postales = gsap.utils.toArray(".historia-postal");
   const llegadaFotos = gsap.timeline({ paused: true });
   postales.forEach((postal, indice) => {
-    const lado = indice % 2 === 0 ? -1 : 1; // izquierda, derecha, izquierda, derecha
+    const lado = indice % 2 === 0 ? -1 : 1; 
     llegadaFotos.fromTo(
       postal,
       {
@@ -182,21 +168,20 @@
     );
   });
 
-  // Si cambia el tamaño de la pantalla, se recalculan los puntos de salida.
+  
   ScrollTrigger.addEventListener("refresh", () => {
     const progreso = llegadaFotos.progress();
     llegadaFotos.invalidate().progress(progreso);
   });
 
-  // Scroll que dura la llegada de las fotos (antes de empezar el horizontal).
+  
   const largoFotos = () => window.innerHeight * 0.75 * postales.length;
   const largoTotal = () => largoFotos() + distancia();
 
-  // Cuánto se ha movido la franja en horizontal (para colocar el resto de cosas).
+  
   let desplazamientoActual = 0;
 
-  // Sección fijada con scrub: primero llegan las fotos y, cuando están las
-  // cuatro, la franja avanza en horizontal con el scroll vertical.
+  
   const avance = { progreso: 0 };
   const recorrido = gsap.to(avance, {
     progreso: 1,

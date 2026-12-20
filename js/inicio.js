@@ -1,8 +1,10 @@
 /* =====================================================================
    Inicio (index.html)
-   El abuelo da dos vueltas completas mientras la sección está fijada (pin)
-   y avanza con el scroll (scrub). Al terminar la primera vuelta salen los
-   dos botones desde detrás de él.
+   Mientras la sección está fijada (pin) y se hace scroll (scrub), el abuelo
+   gira sobre sí mismo y, desde la barra de arriba, va bajando un color con
+   degradado que cubre el fondo: primero el rojo y después, encima, el azul
+   claro (una vuelta del abuelo por color).
+   Al terminar la primera vuelta salen los dos botones desde detrás de él.
    ===================================================================== */
 (() => {
   const { reducirMovimiento, hayGSAP, ponerRegaliz } = window.Paco;
@@ -11,7 +13,9 @@
   const abuelo = document.querySelector("#abuelo");
   const contenedor = abuelo.closest(".modelo-contenedor");
   const botones = document.querySelectorAll(".paco-boton");
-  const vueltas = 2;
+  // Capas de color del fondo (rojo y azul claro): una vuelta por capa.
+  const capas = Array.from(document.querySelectorAll(".fondo-color__capa"));
+  const vueltas = Math.max(2, capas.length);
 
   // Cuánto tiene que desplazarse cada botón para quedar escondido detrás del abuelo.
   function calcularOrigenBotones() {
@@ -45,13 +49,19 @@
 
   const estado = { giro: 0 };
 
+  // Gira la cámara alrededor del centro del modelo: el abuelo rota sobre su propio eje.
+  function orientarAbuelo() {
+    abuelo.setAttribute("camera-orbit", `${-estado.giro}deg 75deg auto`);
+  }
+
   // Timeline ligada al scroll: la sección se fija y la vuelta avanza con el scroll.
   const timeline = gsap.timeline({
     scrollTrigger: {
       trigger: escena,
       pin: true,
       start: "top top",
-      end: "+=300%",
+      // 150% de pantalla de scroll por cada vuelta (y cada color).
+      end: () => `+=${vueltas * 150}%`,
       scrub: true,
       onUpdate: (trigger) => {
         ponerRegaliz(trigger.progress);
@@ -65,10 +75,18 @@
     giro: 360 * vueltas,
     ease: "none",
     duration: 1,
-    onUpdate: () => {
-      // Gira la cámara alrededor del centro del modelo: el abuelo rota sobre su propio eje.
-      abuelo.setAttribute("camera-orbit", `${-estado.giro}deg 75deg auto`);
-    },
+    onUpdate: orientarAbuelo,
+  });
+
+  // A la vez, cada color baja desde la barra con un degradado y cubre el fondo,
+  // uno detrás de otro: cada capa tarda lo mismo que una vuelta del abuelo.
+  capas.forEach((capa, indice) => {
+    timeline.fromTo(
+      capa,
+      { "--cubre": "-30%" },
+      { "--cubre": "100%", ease: "none", duration: 1 / vueltas },
+      indice / vueltas,
+    );
   });
 
   window.addEventListener("load", () => ScrollTrigger.refresh());
