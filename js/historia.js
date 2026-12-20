@@ -175,8 +175,17 @@
   });
 
   
-  const largoFotos = () => window.innerHeight * 0.75 * postales.length;
-  const largoTotal = () => largoFotos() + distancia();
+  // Las longitudes del scroll se miden solo al recalcular (refresh): en el móvil
+  // la barra del navegador cambia el alto de la pantalla al hacer scroll y, si se
+  // midieran a cada momento, las fotos y los textos se descuadrarían.
+  let medidas = null;
+  function medir() {
+    medidas = { fotos: window.innerHeight * 0.75 * postales.length, horizontal: distancia() };
+  }
+  ScrollTrigger.addEventListener("refreshInit", medir);
+  medir();
+  const largoFotos = () => medidas.fotos;
+  const largoTotal = () => medidas.fotos + medidas.horizontal;
 
   
   let desplazamientoActual = 0;
