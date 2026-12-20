@@ -360,6 +360,38 @@
     outline-color: var(--color-rojo-paco, rgb(224, 34, 38));
   }
 
+  /* Fondo de color detrás del abuelo: dos capas apiladas. GSAP anima --cubre
+     (hasta dónde llega cada color desde arriba) con el scroll: baja el rojo de la
+     barra y luego, encima, el azul claro. */
+  .pagina-inicio .fondo-color {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .pagina-inicio .fondo-color__capa {
+    --cubre: -30%;
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      var(--color-fondo) 0%,
+      var(--color-fondo) var(--cubre),
+      transparent calc(var(--cubre) + 30%)
+    );
+  }
+
+  .pagina-inicio .fondo-color__capa--rojo {
+    --color-fondo: var(--color-rojo-paco, rgb(224, 34, 38));
+  }
+
+  .pagina-inicio .fondo-color__capa--turquesa {
+    --color-fondo: var(--color-turquesa-paco, rgb(38, 215, 219));
+  }
+
+
+
   /* Contenedor del abuelo (el tamaño lo ponen las clases responsive de Tailwind). */
   .pagina-inicio .modelo-contenedor {
     position: relative;
