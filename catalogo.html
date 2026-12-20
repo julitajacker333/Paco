@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Catálogo</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@500;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --color-rojofondo: rgb(224 34 38);
+        --color-fondo: rgb(254 253 245);
+        --color-tinta: #3b1215;
+        --font-titulo: "Bagel Fat One", system-ui, sans-serif;
+        --font-texto: "Figtree", system-ui, sans-serif;
+      }
+    </style>
+    <link rel="stylesheet" href="css/catalogo.css" />
+  </head>
+  <body class="bg-fondo text-tinta">
+    <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <p class="mb-8 text-center font-texto text-base font-bold sm:text-lg">
+        Caramelos Paco · colección 1-10
+      </p>
+
+      <section
+        class="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-4 lg:grid-cols-5"
+        aria-label="Catálogo de caramelos"
+      >
+        <article class="caramelo text-center">
+          <div class="bola" style="--color: #e02226">
+            <img src="Imágenes/caramelo 1.png" alt="Caramelo 1" />
+          </div>
+        </article>
+        <article class="caramelo text-center">
+          <div class="bola" style="--color: #f59e0b">
+            <img src="Imágenes/caramelo 2.png" alt="Caramelo 2" />
+          </div>
+        </article>
+        <article class="caramelo text-center">
+          <div class="bola" style="--color: #22c55e">
+            <img src="Imágenes/caramelo 3.png" alt="Caramelo 3" />
+          </div>
+        </article>
+        <article class="caramelo text-center">
+          <div class="bola" style="--color: #3b82f6">
+            <img src="Imágenes/caramelo 4.png" alt="Caramelo 4" />
+          </div>
+        </article>
+        <article class="caramelo text-center">
+          <div class="bola" style="--color: #a855f7">
+            <img src="Imágenes/caramelo 5.png" alt="Caramelo 5" />
+          </div>
+        </article>
+        <article class="caramelo text-center">
+          <div class="bola" style="--color: #ec4899">
+            <img src="Imágenes/caramelo 6.png" alt="Caramelo 6" />
+          </div>
+        </article>
+        <article class="caramelo text-center">
+          <div class="bola" style="--color: #14b8a6">
+            <img src="Imágenes/caramelo 7.png" alt="Caramelo 7" />
+          </div>
+        </article>
+        <article class="caramelo text-center">
+          <div class="bola" style="--color: #f97316">
+            <img src="Imágenes/caramelo 8.png" alt="Caramelo 8" />
+          </div>
+        </article>
+        <article class="caramelo text-center">
+          <div class="bola" style="--color: #84cc16">
+            <img src="Imágenes/caramelo 9.png" alt="Caramelo 9" />
+          </div>
+        </article>
+        <article class="caramelo text-center">
+          <div class="bola" style="--color: #6366f1">
+            <img src="Imágenes/caramelo 10.png" alt="Caramelo 10" />
+          </div>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>
