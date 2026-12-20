@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="css/styles.css" />
     <script defer src="js/comun.js"></script>
   </head>
-  <body class="pagina-inicio pagina-catalogo bg-turquesa-paco font-paco">
+  <body class="pagina-inicio pagina-catalogo bg-crema-paco font-paco">
     <header class="paco-header bg-rosa-paco">
       <nav aria-label="Menú principal">
         <button
@@ -221,39 +221,35 @@
       class="px-4 pb-16 pt-8 sm:px-6"
       aria-labelledby="titulo-secretos"
     >
-      <!-- Recuadro del buscaminas, centrado -->
-      <div
-        class="mx-auto max-w-sm rounded-2xl bg-rojo-paco p-4 text-crema-paco"
-      >
-        <h2 id="titulo-secretos" class="text-xl font-bold">
-          Caramelos especiales
-        </h2>
-        <p class="text-sm">Gana al buscaminas para desbloquearlos.</p>
+      <!-- Buscaminas, centrado -->
+      <div class="mx-auto max-w-sm p-4 text-center text-tinta">
+        <h1 id="titulo-secretos" class="mx-auto -mb-2 md:-mb-4">
+          <img
+            class="mx-auto w-full max-w-xs md:max-w-lg"
+            src="Imágenes/Ilustración_sin_título-6.PNG"
+            alt="Catálogo secreto"
+          />
+        </h1>
+        <p id="bm-subtitulo" class="mt-0 text-sm">
+          SOLO PODRÁS ACCEDER SI GANAS EL JUEGO
+        </p>
 
-        <div class="mt-3 rounded-xl bg-crema-paco p-3 text-black">
-          <p class="font-bold">
-            Minas sin marcar: <span id="bm-contador">2</span>
-          </p>
+        <div id="bm-juego-panel" class="mt-1 p-3 text-black">
           <div
             id="bm-tablero"
             class="bm-tablero mt-3"
             role="group"
             aria-label="Tablero del buscaminas"
           ></div>
+          <p class="mt-2 font-bold">
+            Minas: <span id="bm-contador">2</span>
+          </p>
           <p
             id="bm-mensaje"
             class="mt-3 min-h-12 text-sm font-bold"
             aria-live="polite"
           ></p>
-          <div class="flex flex-wrap gap-2">
-            <button
-              id="bm-bandera"
-              type="button"
-              class="bm-boton"
-              aria-pressed="false"
-            >
-              Bandera
-            </button>
+          <div class="flex justify-center">
             <button id="bm-reiniciar" type="button" class="bm-boton">
               Reiniciar
             </button>
@@ -263,16 +259,15 @@
         <button
           id="bm-demo"
           type="button"
-          class="mt-3 text-sm underline underline-offset-4 hover:no-underline"
-        >
-          Reiniciar demostración
-        </button>
+          class="hidden"
+          aria-hidden="true"
+        ></button>
       </div>
 
       <!-- Caramelos especiales, bloqueados, debajo del recuadro -->
       <div
         id="bm-secretos"
-        class="mx-auto mt-10 grid max-w-4xl grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5"
+        class="mx-auto mt-10 grid max-w-6xl grid-cols-2 gap-3 sm:gap-6 md:grid-cols-4 lg:grid-cols-5"
       ></div>
     </section>
 
@@ -317,22 +312,13 @@
         const cols = contarColumnas();
         const items = [...grid.querySelectorAll(".caramelo")];
 
-        gsap.set(main, { height: window.innerHeight, overflow: "hidden" });
-
-        const arriba =
-          grid.getBoundingClientRect().top - main.getBoundingClientRect().top;
-        const sobra = Math.max(
-          0,
-          arriba + grid.offsetHeight + 32 - window.innerHeight,
-        );
-
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: main,
             start: "top top",
-            end: "+=" + (items.length - 1) * 140,
+            end: "+=" + (items.length - 1) * 220,
             pin: true,
-            scrub: 0.6,
+            scrub: 0.8,
           },
         });
 
@@ -357,9 +343,6 @@
             );
           });
         }
-
-        if (sobra > 0)
-          tl.to(grid, { y: -sobra, ease: "none", duration: tl.duration() }, 0);
       }
 
       const mm = gsap.matchMedia();

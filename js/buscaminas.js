@@ -8,31 +8,66 @@
 
   // Caramelos especiales: pon aquí el nombre y la imagen de cada uno
   const SECRETOS = [
-    { nombre: "Café Cósmico", imagen: "Imágenes/caramelo 15.png", etiqueta: "Imágenes/etiqueta 15.png" },
-    { nombre: "Fresa Rebelde", imagen: "Imágenes/caramelo 16.png", etiqueta: "Imágenes/etiqueta 16.png" },
-    { nombre: "Nata Musical", imagen: "Imágenes/caramelo 17.png", etiqueta: "Imágenes/etiqueta 17.png" },
-    { nombre: "Limón Aventurero", imagen: "Imágenes/caramelo 18.png", etiqueta: "Imágenes/etiqueta 18.png" },
-    { nombre: "Napoleón Dorado", imagen: "Imágenes/caramelo 19.png", etiqueta: "Imágenes/etiqueta 19.png" },
+    {
+      nombre: "Café Cósmico",
+      imagen: "Imágenes/caramelo 15.png",
+      etiqueta: "Imágenes/etiqueta 15.png",
+      color: "#e02226",
+    },
+    {
+      nombre: "Fresa Rebelde",
+      imagen: "Imágenes/caramelo 16.png",
+      etiqueta: "Imágenes/etiqueta 16.png",
+      color: "#f5b800",
+    },
+    {
+      nombre: "Nata Musical",
+      imagen: "Imágenes/caramelo 17.png",
+      etiqueta: "Imágenes/etiqueta 17.png",
+      color: "#8a5bd0",
+    },
+    {
+      nombre: "Limón Aventurero",
+      imagen: "Imágenes/caramelo 18.png",
+      etiqueta: "Imágenes/etiqueta 18.png",
+      color: "#f0699f",
+    },
+    {
+      nombre: "Napoleón Dorado",
+      imagen: "Imágenes/caramelo 19.png",
+      etiqueta: "Imágenes/etiqueta 19.png",
+      color: "#2f8fe0",
+    },
   ];
 
   // ---------- ELEMENTOS ----------
   const tablero = document.getElementById("bm-tablero");
   const mensaje = document.getElementById("bm-mensaje");
   const contador = document.getElementById("bm-contador");
-  const botonBandera = document.getElementById("bm-bandera");
   const gridSecretos = document.getElementById("bm-secretos");
 
   // ---------- ESTADO ----------
   let celdas = []; // cada casilla: { mina, n (minas alrededor), abierta, bandera }
   let primera = true; // true hasta el primer clic
   let fin = false;
-  let modoBandera = false;
-
   // ---------- SECRETOS ----------
+  function ocultarSecretos() {
+    gridSecretos.innerHTML = "";
+    gridSecretos.hidden = true;
+  }
+
+  function prepararSecretos() {
+    gridSecretos.innerHTML = SECRETOS.map(
+      () => '<article class="caramelo bm-secreto text-center"></article>',
+    ).join("");
+    gridSecretos.hidden = false;
+  }
+
   function desbloquearSecretos() {
+    prepararSecretos();
     gridSecretos.querySelectorAll(".bm-secreto").forEach((tarjeta, i) => {
-      tarjeta.innerHTML = `<div class="bm-bola">
-        <img src="${SECRETOS[i].imagen}" alt="" class="bm-caramelo" />
+      tarjeta.innerHTML = `<div class="bola" style="--color: ${SECRETOS[i].color}">
+        <img src="${SECRETOS[i].imagen}" alt="" />
         <img src="${SECRETOS[i].etiqueta}" alt="" class="etiqueta" />
       </div>`;
       tarjeta.classList.add("abierta");
@@ -41,14 +76,14 @@
   }
 
   function configurarEtiquetaSecreta(tarjeta) {
-    const bola = tarjeta.querySelector(".bm-bola");
+    const bola = tarjeta.querySelector(".bola");
     if (!bola) return;
     bola.tabIndex = 0;
     bola.setAttribute("role", "button");
 
     const alternarEtiqueta = () => {
       if (window.matchMedia("(hover: none), (pointer: coarse)").matches) {
-        gridSecretos.querySelectorAll(".bm-bola.is-active").forEach((activa) => {
+        gridSecretos.querySelectorAll(".bola.is-active").forEach((activa) => {
           if (activa !== bola) activa.classList.remove("is-active");
         });
         bola.classList.toggle("is-active");
@@ -146,9 +181,7 @@
         "aria-label",
         `casilla fila ${Math.floor(i / COLUMNAS) + 1}, columna ${(i % COLUMNAS) + 1}`,
       );
-      boton.addEventListener("click", () =>
-        modoBandera ? ponerBandera(i) : descubrir(i),
-      );
+      boton.addEventListener("click", () => descubrir(i));
       // clic derecho = bandera (en ordenador)
       boton.addEventListener("contextmenu", (e) => {
         e.preventDefault();
@@ -158,9 +191,7 @@
     });
 
     actualizarContador();
-    mensaje.textContent = yaGanado()
-      ? "Ya has desbloqueado los secretos, pero puedes seguir jugando."
-      : "Descubre todas las casillas sin mina.";
+    mensaje.textContent = "Descubre todas las casillas sin mina.";
   }
 
   // las minas se colocan en el primer clic, para que esa casilla (y las de alrededor) sean seguras
@@ -221,15 +252,26 @@
     });
     tablero.classList.add("bm-vibrar");
     setTimeout(() => tablero.classList.remove("bm-vibrar"), 600);
-    mensaje.textContent =
-      "¡Boom! Pisaste una mina. Pulsa Reiniciar para intentarlo otra vez.";
+    mensaje.textContent = "¡Boom! Pulsa Reiniciar para intentarlo otra vez.";
   }
 
   function ganar() {
     fin = true;
-    mensaje.textContent = "¡Has ganado! Caramelos especiales desbloqueados.";
+    mensaje.textContent = "¡Has ganado! Ya tienes acceso.";
     guardar(true);
     desbloquearSecretos();
+    const subtitulo = document.getElementById("bm-subtitulo");
+    if (subtitulo) subtitulo.hidden = true;
+    const panelJuego = document.getElementById("bm-juego-panel");
+    if (panelJuego) {
+      setTimeout(() => {
+        panelJuego.classList.add("bm-desvanecer");
+        setTimeout(() => {
+          panelJuego.hidden = true;
+          panelJuego.classList.remove("bm-desvanecer");
+        }, 500);
+      }, 2200);
+    }
   }
 
   // ---------- BOTONES ----------
@@ -237,20 +279,15 @@
     .getElementById("bm-reiniciar")
     .addEventListener("click", nuevaPartida);
 
-  botonBandera.addEventListener("click", () => {
-    modoBandera = !modoBandera;
-    botonBandera.setAttribute("aria-pressed", String(modoBandera));
-    botonBandera.textContent = modoBandera ? "Descubrir" : "Bandera";
-  });
-
   // para repetir la demostración en clase
   document.getElementById("bm-demo").addEventListener("click", () => {
     guardar(false);
-    desbloquearSecretos();
+    ocultarSecretos();
     nuevaPartida();
   });
 
   // ---------- ARRANQUE ----------
-  desbloquearSecretos();
+  ocultarSecretos();
   nuevaPartida();
+  guardar(false);
 })();
