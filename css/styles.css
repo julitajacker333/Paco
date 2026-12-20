@@ -1,19 +1,3 @@
-/* =====================================================================
-   Caramelos Paco — hoja de estilos propia
-   ---------------------------------------------------------------------
-   Organizada en capas (@layer). El orden de las capas se declara aquí,
-   antes de que Tailwind (Play CDN v4) cree las suyas, así que:
-     1. paco-respaldo   → colores de respaldo por si Tailwind no carga
-                          (queda por debajo de todo).
-     2. theme, base, components, utilities → capas de Tailwind.
-     3. paco-base, paco-componentes, paco-paginas, paco-animaciones
-                        → estilos propios: van por encima de las utilidades
-                          de Tailwind, igual que cuando estaban en <style>.
-   Los colores y la tipografía salen del sistema de diseño definido en
-   @theme dentro de cada página (--color-rojo-paco, --font-paco...). Cada
-   var() lleva su valor de respaldo por si Tailwind no se ha cargado.
-   ===================================================================== */
-
 @layer paco-respaldo, theme, base, components, utilities, paco-base, paco-componentes,
   paco-paginas, paco-animaciones;
 
@@ -46,7 +30,13 @@
   body {
     margin: 0;
     min-height: 100vh;
-    font-family: var(--font-paco, "Helvetica Neue", Helvetica, Arial, sans-serif);
+    font-family: var(
+      --font-paco,
+      "Helvetica Neue",
+      Helvetica,
+      Arial,
+      sans-serif
+    );
   }
 
   /* Foco visible para todo lo que se pueda usar con teclado. */
@@ -202,7 +192,6 @@
     color: var(--color-rojo-paco, rgb(224, 34, 38));
   }
 
-
   /* --- Barra de progreso de regaliz ---------------------------------
      Pegada bajo la barra de arriba: crece con el scroll.
      La imagen (2172×724) tiene mucho margen transparente; el regaliz está
@@ -218,7 +207,8 @@
     height: var(--alto);
     background-image: url("../Imágenes/Regaliz rojo retorcido brillante.png");
     background-repeat: no-repeat;
-    background-size: calc(var(--ancho-total, 100vw) * 2172 / 2088) calc(var(--alto) * 724 / 84);
+    background-size: calc(var(--ancho-total, 100vw) * 2172 / 2088)
+      calc(var(--alto) * 724 / 84);
     background-position: calc(var(--ancho-total, 100vw) * -40 / 2088)
       calc(var(--alto) * -308 / 84);
     pointer-events: none;
@@ -389,8 +379,6 @@
   .pagina-inicio .fondo-color__capa--turquesa {
     --color-fondo: var(--color-turquesa-paco, rgb(38, 215, 219));
   }
-
-
 
   /* Contenedor del abuelo (el tamaño lo ponen las clases responsive de Tailwind). */
   .pagina-inicio .modelo-contenedor {
@@ -692,8 +680,20 @@
     display: flex;
     align-self: stretch;
     align-items: center;
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 32%, #000 68%, transparent);
-    mask-image: linear-gradient(to bottom, transparent, #000 32%, #000 68%, transparent);
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 32%,
+      #000 68%,
+      transparent
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 32%,
+      #000 68%,
+      transparent
+    );
   }
 
   .pagina-historia .historia-contador__rodillo {
@@ -793,8 +793,8 @@
     bottom: 0;
     left: var(--ancho-foto);
     width: calc(
-      32px + var(--columna-1) + 32px + var(--columna-2) + 32px + var(--ancho-contador) + 32px +
-        var(--ancho-abuelo)
+      32px + var(--columna-1) + 32px + var(--columna-2) + 32px +
+        var(--ancho-contador) + 32px + var(--ancho-abuelo)
     );
     z-index: 0;
     pointer-events: none;
@@ -987,4 +987,227 @@
       rotate: none;
     }
   }
+}
+.bola {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  outline: none;
+  cursor: pointer;
+}
+
+.bola > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bola .etiqueta {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 55%;
+  height: auto;
+  object-fit: contain;
+  opacity: 0;
+  pointer-events: none;
+  transform: rotate(-8deg);
+  transition: opacity 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bola:hover .etiqueta,
+  .bola:focus-visible .etiqueta {
+    opacity: 1;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .bola.is-active .etiqueta {
+    opacity: 1;
+  }
+}
+@layer paco-paginas {
+  /* ================= CATÁLOGO (catalogo.html) ================= */
+  .pagina-catalogo {
+    background-color: var(--color-turquesa-paco, rgb(38, 215, 219));
+  }
+
+  .pagina-catalogo .bm-tablero {
+    display: grid;
+    gap: 4px;
+    max-width: 24rem;
+  }
+
+  .pagina-catalogo .bm-celda {
+    aspect-ratio: 1;
+    min-width: 40px;
+    min-height: 40px;
+    border: 2px solid #000;
+    border-radius: 6px;
+    background: var(--color-azul-paco, rgb(0, 85, 255));
+    box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.25);
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+    transition: background-color 150ms ease;
+  }
+
+  .pagina-catalogo .bm-celda:hover {
+    background: var(--color-rosa-paco, rgb(255, 0, 200));
+  }
+
+  /* Sobre la tarjeta crema el foco amarillo no se vería: aquí va en negro. */
+  .pagina-catalogo .bm-celda:focus-visible,
+  .pagina-catalogo .bm-boton:focus-visible {
+    outline-color: #000;
+  }
+
+  .pagina-catalogo .bm-celda.abierta {
+    border-color: rgb(217, 207, 174);
+    background: rgb(243, 236, 212);
+    box-shadow: none;
+    color: #000;
+  }
+
+  .pagina-catalogo .bm-celda.mina {
+    background: #000;
+    color: #fff;
+  }
+
+  /* Colores de los números (además del color, se lee la cifra). */
+  .pagina-catalogo .bm-celda[data-n="1"] {
+    color: rgb(31, 95, 191);
+  }
+
+  .pagina-catalogo .bm-celda[data-n="2"] {
+    color: rgb(31, 122, 53);
+  }
+
+  .pagina-catalogo .bm-celda[data-n="3"] {
+    color: rgb(179, 20, 26);
+  }
+
+  .pagina-catalogo .bm-celda[data-n="4"] {
+    color: rgb(90, 47, 166);
+  }
+
+  .pagina-catalogo .bm-celda[data-n="5"],
+  .pagina-catalogo .bm-celda[data-n="6"] {
+    color: rgb(122, 74, 0);
+  }
+
+  /* Botones del buscaminas: mismos colores que los de la web. */
+  .pagina-catalogo .bm-boton {
+    padding: 8px 18px;
+    border: 3px solid #000;
+    border-radius: 999px;
+    background: var(--color-amarillo-paco, rgb(250, 239, 25));
+    color: #000;
+    font-weight: 700;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .pagina-catalogo .bm-boton:hover {
+    background: #000;
+    color: var(--color-amarillo-paco, rgb(250, 239, 25));
+  }
+
+  .pagina-catalogo .bm-boton[aria-pressed="true"] {
+    background: #000;
+    color: #fff;
+  }
+
+  /* Caramelos especiales: sin recuadro alrededor de cada pieza. */
+  .pagina-catalogo .bm-secreto {
+    display: grid;
+    place-items: center;
+    min-height: 220px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-rojo-paco, rgb(224, 34, 38));
+    text-align: center;
+  }
+
+  .pagina-catalogo .bm-secreto.abierta {
+    border: 0;
+    background: transparent;
+    color: var(--color-tinta-paco, #3b1215);
+    animation: bm-girar 700ms ease-out;
+  }
+
+  .pagina-catalogo .bm-bola {
+    position: relative;
+    width: 100%;
+  }
+
+  .pagina-catalogo .bm-bola .bm-caramelo {
+    width: 90%;
+    margin-inline: auto;
+  }
+
+  .pagina-catalogo .bm-bola .etiqueta {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 55%;
+    opacity: 0;
+    pointer-events: none;
+    transform: rotate(-8deg);
+    transition: opacity 180ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .pagina-catalogo .bm-bola:hover .etiqueta,
+    .pagina-catalogo .bm-bola:focus-visible .etiqueta {
+      opacity: 1;
+    }
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .pagina-catalogo .bm-bola.is-active .etiqueta {
+      opacity: 1;
+    }
+  }
+
+  .pagina-catalogo .bm-vibrar {
+    animation: bm-vibrar 500ms linear;
+  }
+}
+
+@layer paco-animaciones {
+  /* La tarjeta secreta gira al desbloquearse. */
+  @keyframes bm-girar {
+    from {
+      transform: rotateY(90deg);
+    }
+
+    to {
+      transform: rotateY(0);
+    }
+  }
+
+  /* El tablero vibra al pisar una mina. */
+  @keyframes bm-vibrar {
+    20% {
+      transform: translateX(-8px);
+    }
+
+    40% {
+      transform: translateX(8px);
+    }
+
+    60% {
+      transform: translateX(-6px);
+    }
+
+    80% {
+      transform: translateX(6px);
+    }
+  }
+  /* Con movimiento reducido ya se quitan solas: la regla global de arriba
+     (prefers-reduced-motion) acorta todas las animaciones y transiciones. */
 }
