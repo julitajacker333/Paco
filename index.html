@@ -3,36 +3,80 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Caramelos Paco: el abuelo te da la bienvenida." />
     <title>Caramelos Paco</title>
-    <style>
-      body {
-        margin: 0;
-        min-height: 100vh;
-        background: rgb(254, 253, 245);
-      }
 
-      .paco-header {
-        position: fixed;
-        inset: 0 0 auto;
-        z-index: 10;
-        height: 40px;
-        background: rgb(224, 34, 38);
-      }
+    <link rel="stylesheet" href="css/styles.css" />
 
-      .paco-wordmark {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: 180px;
-        height: 36px;
-        object-fit: contain;
-        transform: translate(-50%, -50%);
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme static {
+        --color-rojo-paco: rgb(224 34 38);
+        --color-azul-paco: rgb(0 85 255);
+        --color-amarillo-paco: rgb(250 239 25);
+        --color-rosa-paco: rgb(255 0 200);
+        --color-crema-paco: rgb(254 253 245);
+        --color-turquesa-paco: rgb(38 215 219);
+        --color-verde-paco: rgb(36 221 36);
+        --color-naranja-paco: rgb(244 138 11);
+        --font-paco: "Helvetica Neue", Helvetica, Arial, sans-serif;
       }
     </style>
+
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+    <script defer src="https://unpkg.com/lenis@1.3.32/dist/lenis.min.js"></script>
+    <script defer src="js/comun.js"></script>
+    <script defer src="js/inicio.js"></script>
   </head>
-  <body>
-    <header class="paco-header" aria-label="Caramelos Paco">
-      <img class="paco-wordmark" src="Imágenes/texto paco.png" alt="Caramelos Paco" />
+  <body class="pagina-inicio bg-crema-paco font-paco">
+    <header class="paco-header bg-rojo-paco">
+      <a href="#inicio" aria-label="Caramelos Paco, ir al principio">
+        <img class="paco-wordmark" src="Imágenes/texto paco.png" alt="Caramelos Paco" />
+      </a>
     </header>
+    <div class="regaliz-progreso" aria-hidden="true"></div>
+    <!-- Fondo de color: mientras gira el abuelo, cada color baja desde la barra
+         con un degradado y cubre al anterior (rojo y luego azul claro). -->
+    <div class="fondo-color" aria-hidden="true">
+      <span class="fondo-color__capa fondo-color__capa--rojo"></span>
+      <span class="fondo-color__capa fondo-color__capa--turquesa"></span>
+    </div>
+
+    <main id="contenido">
+      <section id="inicio" class="abuelo-stage" aria-labelledby="titulo-inicio">
+        <h1 id="titulo-inicio" class="solo-lectores">Caramelos Paco</h1>
+
+        <a class="paco-boton paco-boton--catalogo" href="#">Ver el catálogo<br />de Paco</a>
+
+        <div
+          class="modelo-contenedor h-[50vh] w-[80vw] md:h-[min(75vh,640px)] md:w-[min(40vw,640px)] md:min-w-[260px]"
+        >
+          <model-viewer
+            id="abuelo"
+            class="abuelo-model"
+            src="Imágenes/abuelo-web.glb"
+            alt="Abuelo de Caramelos Paco"
+            tone-mapping="neutral"
+            shadow-intensity="1"
+            interaction-prompt="none"
+            camera-target="auto auto auto"
+          >
+            <div slot="progress-bar"></div>
+          </model-viewer>
+
+          <div class="cargador-modelo" data-cargador-de="abuelo" role="status" aria-busy="true">
+            <span class="cargador-modelo__caramelo" aria-hidden="true"></span>
+            <span class="cargador-modelo__texto">Cargando <span data-porcentaje>0</span>%</span>
+            <span class="cargador-modelo__barra" aria-hidden="true"><span data-barra></span></span>
+          </div>
+        </div>
+
+        <a class="paco-boton paco-boton--historia" href="Historia.html"
+          >Conocer la historia<br />de Caramelos Paco</a
+        >
+      </section>
+    </main>
   </body>
 </html>
