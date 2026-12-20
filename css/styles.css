@@ -93,7 +93,10 @@
     position: fixed;
     inset: 0 0 auto;
     z-index: 10;
+    width: 100%;
+    max-width: 100%;
     height: 40px;
+    overflow: visible;
   }
 
   .paco-header .paco-wordmark {
@@ -112,6 +115,7 @@
     position: absolute;
     top: 0;
     right: 4px;
+    z-index: 12;
     width: 40px;
     height: 40px;
     padding: 0;
@@ -210,6 +214,34 @@
   .menu-enlace[aria-current="page"]:focus-visible {
     background-color: var(--color-amarillo-paco, rgb(250, 239, 25));
     color: var(--color-rojo-paco, rgb(224, 34, 38));
+  }
+
+  /* Estados del menú exclusivos del catálogo. */
+  .pagina-catalogo .menu-lista li:nth-child(1) .menu-enlace {
+    background-color: var(--color-rojo-paco, rgb(224, 34, 38));
+  }
+
+  .pagina-catalogo .menu-lista li:nth-child(1) .menu-enlace:hover,
+  .pagina-catalogo .menu-lista li:nth-child(1) .menu-enlace:focus-visible {
+    background-color: var(--color-amarillo-paco, rgb(250, 239, 25));
+    color: var(--color-rojo-paco, rgb(224, 34, 38));
+  }
+
+  .pagina-catalogo .menu-lista li:nth-child(2) .menu-enlace {
+    background-color: var(--color-rojo-paco, rgb(224, 34, 38));
+  }
+
+  .pagina-catalogo .menu-lista li:nth-child(2) .menu-enlace:hover,
+  .pagina-catalogo .menu-lista li:nth-child(2) .menu-enlace:focus-visible {
+    background-color: var(--color-azul-paco, rgb(0, 85, 255));
+  }
+
+  .pagina-catalogo .menu-lista li:nth-child(3) .menu-enlace,
+  .pagina-catalogo .menu-lista li:nth-child(3) .menu-enlace[aria-current="page"],
+  .pagina-catalogo .menu-lista li:nth-child(3) .menu-enlace:hover,
+  .pagina-catalogo .menu-lista li:nth-child(3) .menu-enlace:focus-visible {
+    background-color: var(--color-rosa-paco, rgb(255, 0, 200));
+    color: var(--color-amarillo-paco, rgb(250, 239, 25));
   }
 
   /* --- Barra de progreso de regaliz ---------------------------------
@@ -1070,7 +1102,39 @@
 @layer paco-paginas {
   /* ================= CATÁLOGO (catalogo.html) ================= */
   .pagina-catalogo {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
     background-color: var(--color-crema-paco, rgb(254, 253, 245));
+  }
+
+  .pagina-catalogo .paco-header {
+    left: 0;
+    right: 0;
+    width: 100vw;
+    max-width: none;
+    box-sizing: border-box;
+  }
+
+  .pagina-catalogo,
+  .pagina-catalogo main,
+  .pagina-catalogo #grid,
+  .pagina-catalogo #secretos,
+  .pagina-catalogo #bm-secretos {
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .pagina-catalogo main,
+  .pagina-catalogo #secretos,
+  .pagina-catalogo #bm-secretos,
+  .pagina-catalogo .caramelo,
+  .pagina-catalogo .bola {
+    max-width: 100%;
+  }
+
+  .pagina-catalogo img {
+    max-width: 100%;
   }
 
   .pagina-catalogo #bm-juego-panel {
