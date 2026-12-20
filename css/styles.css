@@ -1,6 +1,25 @@
 @layer paco-respaldo, theme, base, components, utilities, paco-base, paco-componentes,
   paco-paginas, paco-animaciones;
 
+/* Tipografía de los títulos (botones y menú): Futura en negrita.
+   Futura es de pago, así que no se sube a la web: se usa la que tenga
+   instalada el ordenador (Mac la trae de serie) y, si no hay, Jost, una
+   fuente gratuita de Google Fonts muy parecida (se carga en el <head>). */
+@font-face {
+  font-family: "Paco Futura";
+  font-weight: 700;
+  font-style: normal;
+  src:
+    local("Futura Bold"),
+    local("Futura-Bold"),
+    local("Futura PT Bold"),
+    local("FuturaPT-Bold"),
+    local("Futura Cyrillic Bold"),
+    local("FuturaCyrillic-Bold"),
+    local("Futura Heavy BT"),
+    local("FuturaBT-Heavy");
+}
+
 /* ---------------------------------------------------------------------
    1. Respaldo: si Tailwind no carga, las clases del sistema de diseño
    siguen pintando su color.
@@ -156,6 +175,7 @@
   }
 
   .menu-enlace {
+    font-family: var(--font-titulo, "Paco Futura", "Jost", "Helvetica Neue", Helvetica, Arial, sans-serif);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -298,6 +318,7 @@
   }
 
   .pagina-inicio .paco-boton {
+    font-family: var(--font-titulo, "Paco Futura", "Jost", "Helvetica Neue", Helvetica, Arial, sans-serif);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -397,7 +418,9 @@
 
   /* ================= HISTORIA (Historia.html) ================= */
   .pagina-historia {
+    /* svh: alto visible en el móvil aunque aparezca o se esconda la barra del navegador. */
     --alto-franja: calc(100vh - 40px);
+    --alto-franja: calc(100svh - 40px);
     --ancho-foto: 100vw;
   }
 
@@ -406,6 +429,7 @@
     display: flex;
     flex-direction: column;
     height: 100vh;
+    height: 100svh;
     padding-top: 40px;
     box-sizing: border-box;
     overflow: hidden;
@@ -455,6 +479,7 @@
   }
 
   .pagina-historia .paco-boton {
+    font-family: var(--font-titulo, "Paco Futura", "Jost", "Helvetica Neue", Helvetica, Arial, sans-serif);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -898,6 +923,21 @@
     .pagina-inicio .abuelo-stage {
       align-content: center;
       gap: 4px;
+    }
+
+    /* Fotos del principio: marco más vertical (fotos 4:3) para aprovechar el alto,
+       centradas en el hueco bajo los botones. */
+    .pagina-historia .historia-postal {
+      --ancho-postal: min(88vw, calc((var(--alto-franja) - 190px) * 1.25));
+    }
+
+    .pagina-historia .historia-postal img {
+      aspect-ratio: 4 / 3;
+    }
+
+    /* Un poco más de aire entre las fotos y el primer texto. */
+    .pagina-historia .historia-fotos {
+      margin-right: 6vw;
     }
 
     /* Texto más grande y columnas casi del ancho de la pantalla. */
