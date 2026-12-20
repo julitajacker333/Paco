@@ -22,7 +22,9 @@
     <link rel="stylesheet" href="css/styles.css" />
     <script defer src="js/comun.js"></script>
   </head>
-  <body class="pagina-inicio pagina-catalogo bg-crema-paco font-paco">
+  <body
+    class="pagina-inicio pagina-catalogo overflow-x-hidden bg-crema-paco font-paco"
+  >
     <header class="paco-header bg-rosa-paco">
       <nav aria-label="Menú principal">
         <button
@@ -49,7 +51,7 @@
           <li>
             <a
               class="menu-enlace menu-enlace--catalogo"
-              href="#"
+              href="catalogo.html"
               aria-current="page"
             >
               Ver el catálogo<br />de Paco</a
@@ -241,9 +243,7 @@
             role="group"
             aria-label="Tablero del buscaminas"
           ></div>
-          <p class="mt-2 font-bold">
-            Minas: <span id="bm-contador">2</span>
-          </p>
+          <p class="mt-2 font-bold">Minas: <span id="bm-contador">2</span></p>
           <p
             id="bm-mensaje"
             class="mt-3 min-h-12 text-sm font-bold"
@@ -311,13 +311,14 @@
       function animarS() {
         const cols = contarColumnas();
         const items = [...grid.querySelectorAll(".caramelo")];
+        const esMovil = window.matchMedia("(max-width: 767px)").matches;
 
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: main,
             start: "top top",
-            end: "+=" + (items.length - 1) * 220,
-            pin: true,
+            end: esMovil ? "bottom bottom" : "+=" + (items.length - 1) * 220,
+            pin: !esMovil,
             scrub: 0.8,
           },
         });
