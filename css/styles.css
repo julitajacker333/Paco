@@ -17,6 +17,25 @@
 @layer paco-respaldo, theme, base, components, utilities, paco-base, paco-componentes,
   paco-paginas, paco-animaciones;
 
+/* Tipografía de los títulos (botones y menú): Futura en negrita.
+   Futura es de pago, así que no se sube a la web: se usa la que tenga
+   instalada el ordenador (Mac la trae de serie) y, si no hay, Jost, una
+   fuente gratuita de Google Fonts muy parecida (se carga en el <head>). */
+@font-face {
+  font-family: "Paco Futura";
+  font-weight: 700;
+  font-style: normal;
+  src:
+    local("Futura Bold"),
+    local("Futura-Bold"),
+    local("Futura PT Bold"),
+    local("FuturaPT-Bold"),
+    local("Futura Cyrillic Bold"),
+    local("FuturaCyrillic-Bold"),
+    local("Futura Heavy BT"),
+    local("FuturaBT-Heavy");
+}
+
 /* ---------------------------------------------------------------------
    1. Respaldo: si Tailwind no carga, las clases del sistema de diseño
    siguen pintando su color.
@@ -166,6 +185,7 @@
   }
 
   .menu-enlace {
+    font-family: var(--font-titulo, "Paco Futura", "Jost", "Helvetica Neue", Helvetica, Arial, sans-serif);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -308,6 +328,7 @@
   }
 
   .pagina-inicio .paco-boton {
+    font-family: var(--font-titulo, "Paco Futura", "Jost", "Helvetica Neue", Helvetica, Arial, sans-serif);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -467,6 +488,7 @@
   }
 
   .pagina-historia .paco-boton {
+    font-family: var(--font-titulo, "Paco Futura", "Jost", "Helvetica Neue", Helvetica, Arial, sans-serif);
     display: flex;
     align-items: center;
     justify-content: center;
