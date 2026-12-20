@@ -243,7 +243,7 @@
         if (isYellowCandy) {
           // El caramelo amarillo funciona como un enlace: con clic, Intro o Espacio.
           const irAlInicio = () => {
-            window.location.href = "index.html";
+            window.location.href = "menu.html";
           };
           candy.setAttribute("role", "link");
           candy.setAttribute("tabindex", "0");
