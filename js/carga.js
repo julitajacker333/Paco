@@ -1,7 +1,7 @@
 /* =====================================================================
    Carga (carga.html)
    Los logos cambian con el scroll; al final cae una lluvia de caramelos
-   3D (red2.glb) con física (Matter.js) y un caramelo amarillo que lleva al inicio.
+   3D (red2-web.glb) con física (Matter.js) y un caramelo amarillo que lleva al inicio.
    El scroll lo suaviza Lenis (js/comun.js); aquí se sigue usando window.scrollY.
    ===================================================================== */
 (() => {
@@ -39,14 +39,9 @@
       let candySpawnFramePending = false;
       let currentOpenReveal = 0;
 
-      // Open sigue al 100% hasta que el primer red2.glb entra en pantalla
-      // y llega a 0% cuando entra el último.
+      // Open se queda al 100% de opacidad aunque caigan los caramelos.
       function updateOpenSticker() {
-        const visibleRedCount = bodies.filter(
-          (body) => !body.isYellow && body.ready && body.y + body.radius > 0,
-        ).length;
-        const openFadeProgress = Math.min(1, visibleRedCount / redCandyLimit);
-        openSticker.style.opacity = String(currentOpenReveal * (1 - openFadeProgress));
+        openSticker.style.opacity = String(currentOpenReveal);
       }
 
       physicsEngine.gravity.x = 0;
@@ -288,7 +283,7 @@
         candy.addEventListener("load", () => activateCandy(body), { once: true });
         candy.setAttribute(
           "src",
-          isYellowCandy ? "Imágenes/amarillo3.glb" : "Imágenes/red2.glb",
+          isYellowCandy ? "Imágenes/amarillo3-web.glb" : "Imágenes/red2-web.glb",
         );
         candy.setAttribute(
           "alt",
