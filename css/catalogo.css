@@ -1,1 +1,40 @@
 /* Estilos propios del catálogo */
+.bola {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  outline: none;
+  cursor: pointer;
+}
+
+.bola > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bola .etiqueta {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 55%;
+  height: auto;
+  object-fit: contain;
+  opacity: 0;
+  pointer-events: none;
+  transform: rotate(-25deg);
+  transition: opacity 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bola:hover .etiqueta,
+  .bola:focus-visible .etiqueta {
+    opacity: 1;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .bola.is-active .etiqueta {
+    opacity: 1;
+  }
+}

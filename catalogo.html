@@ -27,7 +27,7 @@
   <body class="bg-fondo text-tinta">
     <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       <p class="mb-8 text-center font-texto text-base font-bold sm:text-lg">
-        Caramelos Paco · colección 1-10
+        Caramelos Paco · colección 1-14
       </p>
 
       <section
@@ -37,54 +37,167 @@
         <article class="caramelo text-center">
           <div class="bola" style="--color: #e02226">
             <img src="Imágenes/caramelo 1.png" alt="Caramelo 1" />
+            <img
+              class="etiqueta"
+              src="Imágenes/etiqueta 1.png"
+              alt="Etiqueta 1"
+            />
           </div>
         </article>
         <article class="caramelo text-center">
           <div class="bola" style="--color: #f59e0b">
             <img src="Imágenes/caramelo 2.png" alt="Caramelo 2" />
+            <img
+              class="etiqueta"
+              src="Imágenes/etiqueta 2.png"
+              alt="Etiqueta 2"
+            />
           </div>
         </article>
         <article class="caramelo text-center">
           <div class="bola" style="--color: #22c55e">
             <img src="Imágenes/caramelo 3.png" alt="Caramelo 3" />
+            <img
+              class="etiqueta"
+              src="Imágenes/etiqueta 3.png"
+              alt="Etiqueta 3"
+            />
           </div>
         </article>
         <article class="caramelo text-center">
           <div class="bola" style="--color: #3b82f6">
             <img src="Imágenes/caramelo 4.png" alt="Caramelo 4" />
+            <img
+              class="etiqueta"
+              src="Imágenes/etiqueta 4.png"
+              alt="Etiqueta 4"
+            />
           </div>
         </article>
         <article class="caramelo text-center">
           <div class="bola" style="--color: #a855f7">
             <img src="Imágenes/caramelo 5.png" alt="Caramelo 5" />
+            <img
+              class="etiqueta"
+              src="Imágenes/etiqueta 5.png"
+              alt="Etiqueta 5"
+            />
           </div>
         </article>
         <article class="caramelo text-center">
           <div class="bola" style="--color: #ec4899">
             <img src="Imágenes/caramelo 6.png" alt="Caramelo 6" />
+            <img
+              class="etiqueta"
+              src="Imágenes/etiqueta 6.png"
+              alt="Etiqueta 6"
+            />
           </div>
         </article>
         <article class="caramelo text-center">
           <div class="bola" style="--color: #14b8a6">
             <img src="Imágenes/caramelo 7.png" alt="Caramelo 7" />
+            <img
+              class="etiqueta"
+              src="Imágenes/etiqueta 7.png"
+              alt="Etiqueta 7"
+            />
           </div>
         </article>
         <article class="caramelo text-center">
           <div class="bola" style="--color: #f97316">
             <img src="Imágenes/caramelo 8.png" alt="Caramelo 8" />
+            <img
+              class="etiqueta"
+              src="Imágenes/etiqueta 8.png"
+              alt="Etiqueta 8"
+            />
           </div>
         </article>
         <article class="caramelo text-center">
           <div class="bola" style="--color: #84cc16">
             <img src="Imágenes/caramelo 9.png" alt="Caramelo 9" />
+            <img
+              class="etiqueta"
+              src="Imágenes/etiqueta 9.png"
+              alt="Etiqueta 9"
+            />
           </div>
         </article>
         <article class="caramelo text-center">
           <div class="bola" style="--color: #6366f1">
             <img src="Imágenes/caramelo 10.png" alt="Caramelo 10" />
+            <img
+              class="etiqueta"
+              src="Imágenes/etiqueta 10.png"
+              alt="Etiqueta 10"
+            />
+          </div>
+        </article>
+        <article class="caramelo text-center">
+          <div class="bola" style="--color: #eab308">
+            <img src="Imágenes/caramelo 11.png" alt="Caramelo 11" />
+            <img
+              class="etiqueta"
+              src="Imágenes/etiqueta 11.png"
+              alt="Etiqueta 11"
+            />
+          </div>
+        </article>
+        <article class="caramelo text-center">
+          <div class="bola" style="--color: #ec4899">
+            <img src="Imágenes/caramelo 12.png" alt="Caramelo 12" />
+            <img
+              class="etiqueta"
+              src="Imágenes/etiqueta 12.png"
+              alt="Etiqueta 12"
+            />
+          </div>
+        </article>
+        <article class="caramelo text-center">
+          <div class="bola" style="--color: #7c3aed">
+            <img src="Imágenes/caramelo 13.png" alt="Caramelo 13" />
+            <img
+              class="etiqueta"
+              src="Imágenes/etiqueta 13.png"
+              alt="Etiqueta 13"
+            />
+          </div>
+        </article>
+        <article class="caramelo text-center">
+          <div class="bola" style="--color: #facc15">
+            <img src="Imágenes/caramelo 14.png" alt="Caramelo 14" />
+            <img
+              class="etiqueta"
+              src="Imágenes/etiqueta 14.png"
+              alt="Etiqueta 14"
+            />
           </div>
         </article>
       </section>
     </main>
+    <script>
+      document.querySelectorAll(".bola").forEach((bola) => {
+        bola.setAttribute("tabindex", "0");
+        bola.setAttribute("role", "button");
+
+        const toggleEtiqueta = () => {
+          if (window.matchMedia("(hover: none), (pointer: coarse)").matches) {
+            document.querySelectorAll(".bola.is-active").forEach((activa) => {
+              if (activa !== bola) activa.classList.remove("is-active");
+            });
+            bola.classList.toggle("is-active");
+          }
+        };
+
+        bola.addEventListener("click", toggleEtiqueta);
+        bola.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            toggleEtiqueta();
+          }
+        });
+      });
+    </script>
   </body>
 </html>
