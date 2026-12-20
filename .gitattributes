@@ -1,2 +1,8 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Archivos de la web: siempre con finales de línea LF (evita el aviso LF/CRLF en Windows)
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+.gitattributes text eol=lf

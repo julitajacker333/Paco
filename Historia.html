@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="La historia de Caramelos Paco desde 1934." />
+    <title>Caramelos Paco — Historia</title>
+
+    <link rel="stylesheet" href="css/styles.css" />
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme static {
+        --color-rojo-paco: rgb(224 34 38);
+        --color-azul-paco: rgb(0 85 255);
+        --color-amarillo-paco: rgb(250 239 25);
+        --color-rosa-paco: rgb(255 0 200);
+        --color-crema-paco: rgb(254 253 245);
+        --color-turquesa-paco: rgb(38 215 219);
+        --color-verde-paco: rgb(36 221 36);
+        --color-naranja-paco: rgb(244 138 11);
+        --font-paco: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      }
+    </style>
+
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+    <script defer src="https://unpkg.com/lenis@1.3.32/dist/lenis.min.js"></script>
+    <script defer src="js/comun.js"></script>
+    <script defer src="js/historia.js"></script>
+  </head>
+  <body class="pagina-historia bg-crema-paco font-paco">
+    <header class="paco-header bg-azul-paco">
+      <a href="index.html" aria-label="Caramelos Paco, volver al inicio">
+        <img class="paco-wordmark" src="Imágenes/texto paco.png" alt="Caramelos Paco" />
+      </a>
+
+      <nav aria-label="Menú principal">
+        <button
+          class="menu-boton"
+          type="button"
+          aria-expanded="false"
+          aria-controls="menu-lista"
+          aria-label="Abrir menú"
+        >
+          <span class="menu-boton__linea"></span>
+          <span class="menu-boton__linea"></span>
+          <span class="menu-boton__linea"></span>
+        </button>
+        <ul
+          id="menu-lista"
+          class="menu-lista absolute right-2 top-full mt-2 hidden w-[min(calc(100vw_-_16px),240px)] flex-col gap-1"
+        >
+          <li>
+            <a class="menu-enlace" href="#inicio" aria-current="page">Conocer la historia<br />de Caramelos Paco</a>
+          </li>
+          <li><a class="menu-enlace" href="index.html">Página principal</a></li>
+          <li>
+            <a class="menu-enlace menu-enlace--catalogo" href="#">Ver el catálogo<br />de Paco</a>
+          </li>
+        </ul>
+      </nav>
+    </header>
+    <div class="regaliz-progreso" aria-hidden="true"></div>
+
+    <main id="contenido">
+      <h1 class="solo-lectores">Historia de Caramelos Paco</h1>
+
+      <nav class="paco-nav" aria-label="Secciones de la web">
+        <a class="paco-boton paco-boton--catalogo" href="#">Ver el archivo<br />de Paco</a>
+        <a class="paco-boton paco-boton--despide" href="#despedida">Paco se despide</a>
+      </nav>
+
+      <section class="historia-pin" id="inicio" aria-label="Historia 1934 hasta hoy">
+        <div class="historia-track">
+          <article class="historia-bloque">
+            <figure class="historia-foto">
+              <!-- Cuatro fotos antiguas con un recuadro de color detrás: van llegando
+                   con el scroll y se apilan en el centro antes del scroll horizontal. -->
+              <div class="historia-fotos">
+                <div class="historia-postal historia-postal--rosa">
+                  <img
+                    src="Imágenes/fotos antiguas6.jpg"
+                    alt="Dependientes atendiendo en el mostrador de Caramelos Paco, lleno de tarros y caramelos"
+                  />
+                </div>
+                <div class="historia-postal historia-postal--turquesa">
+                  <img
+                    src="Imágenes/fotos antiguas.png"
+                    alt="Escaparate de Caramelos Paco con el toldo y gente mirando los caramelos"
+                  />
+                </div>
+                <div class="historia-postal historia-postal--amarillo">
+                  <img
+                    src="Imágenes/fotos antiguas5.jpg"
+                    alt="Interior de Bombones Paco con clientes haciendo cola en el mostrador"
+                  />
+                </div>
+                <div class="historia-postal historia-postal--azul">
+                  <img
+                    src="Imágenes/fotos antiguas4.jpg"
+                    alt="Fachada de Caramelos Paco, en el número 55, junto a la Sastrería López Llorente"
+                  />
+                </div>
+              </div>
+
+              <figcaption class="historia-lado" id="fundacion">
+                <div class="historia-texto">
+                  <p class="aparece">
+                    En 1934 nace la tienda. Y en 1936 comienza a especializarse en caramelos y
+                    bombones.
+                  </p>
+                  <p class="aparece">
+                    En 1936 comienza Caramelos Paco y se convierte en la primera tienda de la
+                    capital dedicada en exclusiva a la venta de caramelos y bombones.
+                  </p>
+                  <p class="aparece">
+                    El fundador de Caramelos Paco no fue ajeno a aquello de que durante la
+                    posguerra la falta de medios se suplía con imaginación y fue así como poco a
+                    poco comenzó a convertirse en un afamado comerciante de caramelos al que
+                    venían a comprar desde numerosos rincones de la capital, quienes habían oído
+                    hablar del gran surtido de caramelos de su establecimiento.
+                  </p>
+                </div>
+              </figcaption>
+
+              <section class="historia-lado historia-lado--2" id="expansion" aria-label="Expansión">
+                <div class="historia-texto">
+                  <p class="aparece">
+                    Desde el primer momento la intención fue expandir Caramelos Paco: llegó a abrir
+                    una fábrica de caramelos en Cuba y a exportar hasta el “País del Sol Naciente”.
+                  </p>
+                  <p class="aparece">
+                    Bajo la dirección de D. Francisco Moreno Vicente se abrió la tienda de
+                    disfraces, con piñatas y globos, y años antes se había creado en Madrid un
+                    taller de figuritas de azúcar glas.
+                  </p>
+                  <p class="aparece">
+                    Hoy Caramelos Paco es un referente entre los fabricantes españoles, pionero en
+                    caramelos sin azúcar y sin alérgenos. D. Francisco Moreno Herguido, la tercera
+                    generación, mantiene la tradición: tratar a los clientes “entre algodones de
+                    azúcar” con los caramelos más novedosos.
+                  </p>
+                </div>
+              </section>
+
+              <!-- Contador: de 1936 (nace Caramelos Paco) hasta hoy. -->
+              <div class="historia-contador">
+                <p class="solo-lectores">Desde 1936 hasta 2026</p>
+                <div class="historia-contador__caja" aria-hidden="true" data-desde="1936" data-hasta="2026">
+                  <span class="historia-contador__cifras">2026</span>
+                </div>
+              </div>
+
+              <aside class="historia-abuelo" id="despedida" aria-label="Despedida">
+                <model-viewer
+                  id="abuelo-despedida"
+                  src="Imágenes/abuelo-web.glb"
+                  alt="Abuelo de Caramelos Paco"
+                  camera-orbit="0deg 75deg auto"
+                  camera-target="auto auto auto"
+                  interaction-prompt="none"
+                  disable-zoom
+                  disable-pan
+                  tone-mapping="neutral"
+                  shadow-intensity="1"
+                >
+            
+                  <div slot="progress-bar"></div>
+                </model-viewer>
+
+                <div
+                  class="cargador-modelo"
+                  data-cargador-de="abuelo-despedida"
+                  role="status"
+                  aria-busy="true"
+                >
+                  <span class="cargador-modelo__caramelo" aria-hidden="true"></span>
+                  <span class="cargador-modelo__texto">Cargando <span data-porcentaje>0</span>%</span>
+                  <span class="cargador-modelo__barra" aria-hidden="true"><span data-barra></span></span>
+                </div>
+
+                <p class="historia-bocadillo">Gracias por la visita<br />¡Hasta la próxima!</p>
+              </aside>
+            </figure>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="solo-lectores">
+      <p>© Caramelos Paco</p>
+    </footer>
+  </body>
+</html>

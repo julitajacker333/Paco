@@ -1,0 +1,990 @@
+/* =====================================================================
+   Caramelos Paco — hoja de estilos propia
+   ---------------------------------------------------------------------
+   Organizada en capas (@layer). El orden de las capas se declara aquí,
+   antes de que Tailwind (Play CDN v4) cree las suyas, así que:
+     1. paco-respaldo   → colores de respaldo por si Tailwind no carga
+                          (queda por debajo de todo).
+     2. theme, base, components, utilities → capas de Tailwind.
+     3. paco-base, paco-componentes, paco-paginas, paco-animaciones
+                        → estilos propios: van por encima de las utilidades
+                          de Tailwind, igual que cuando estaban en <style>.
+   Los colores y la tipografía salen del sistema de diseño definido en
+   @theme dentro de cada página (--color-rojo-paco, --font-paco...). Cada
+   var() lleva su valor de respaldo por si Tailwind no se ha cargado.
+   ===================================================================== */
+
+@layer paco-respaldo, theme, base, components, utilities, paco-base, paco-componentes,
+  paco-paginas, paco-animaciones;
+
+/* ---------------------------------------------------------------------
+   1. Respaldo: si Tailwind no carga, las clases del sistema de diseño
+   siguen pintando su color.
+   --------------------------------------------------------------------- */
+@layer paco-respaldo {
+  .bg-rojo-paco {
+    background-color: rgb(224, 34, 38);
+  }
+
+  .bg-azul-paco {
+    background-color: rgb(0, 85, 255);
+  }
+
+  .bg-crema-paco {
+    background-color: rgb(254, 253, 245);
+  }
+
+  .font-paco {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   2. Base
+   --------------------------------------------------------------------- */
+@layer paco-base {
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font-paco, "Helvetica Neue", Helvetica, Arial, sans-serif);
+  }
+
+  /* Foco visible para todo lo que se pueda usar con teclado. */
+  :where(a, button, [tabindex]):focus-visible {
+    outline: 3px solid var(--color-amarillo-paco, rgb(250, 239, 25));
+    outline-offset: 3px;
+  }
+
+  /* Lenis (scroll suave): estilos recomendados por la librería. */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
+  .lenis-stopped {
+    overflow: clip;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   3. Componentes comunes
+   --------------------------------------------------------------------- */
+@layer paco-componentes {
+  /* Barra de arriba (inicio e historia). El color lo pone Tailwind
+     (bg-rojo-paco / bg-azul-paco). */
+  .paco-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 10;
+    height: 40px;
+  }
+
+  .paco-header .paco-wordmark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 180px;
+    height: 36px;
+    object-fit: contain;
+    transform: translate(-50%, -50%);
+  }
+
+  /* --- Menú de navegación ---------------------------------------- */
+  /* Botón hamburguesa (solo en móvil: md:hidden en el HTML). */
+  .menu-boton {
+    position: absolute;
+    top: 0;
+    right: 4px;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-amarillo-paco, rgb(250, 239, 25));
+    cursor: pointer;
+  }
+
+  .menu-boton__linea {
+    position: absolute;
+    left: 10px;
+    width: 20px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transition:
+      transform 250ms ease,
+      opacity 200ms ease;
+  }
+
+  .menu-boton__linea:nth-child(1) {
+    top: 13px;
+  }
+
+  .menu-boton__linea:nth-child(2) {
+    top: 19px;
+  }
+
+  .menu-boton__linea:nth-child(3) {
+    top: 25px;
+  }
+
+  /* Al abrirse, las tres rayas se convierten en una X. */
+  .menu-boton[aria-expanded="true"] .menu-boton__linea:nth-child(1) {
+    transform: translateY(6px) rotate(45deg);
+  }
+
+  .menu-boton[aria-expanded="true"] .menu-boton__linea:nth-child(2) {
+    opacity: 0;
+  }
+
+  .menu-boton[aria-expanded="true"] .menu-boton__linea:nth-child(3) {
+    transform: translateY(-6px) rotate(-45deg);
+  }
+
+  .menu-boton:hover {
+    color: #fff;
+  }
+
+  /* Desplegable: tres cajas rojas apiladas con texto amarillo en mayúsculas.
+     Se abre bajo las tres rayitas, pegado al lado derecho. */
+  .menu-lista {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .menu-lista.flex {
+    animation: paco-menu-baja 250ms ease-out;
+  }
+
+  .menu-enlace {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    padding: 8px 16px;
+    border-radius: 12px;
+    background-color: var(--color-rojo-paco, rgb(224, 34, 38));
+    color: var(--color-amarillo-paco, rgb(250, 239, 25));
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background-color 150ms ease;
+  }
+
+  /* Hover y focus: mismos colores que los botones de la web. */
+  .menu-enlace:hover,
+  .menu-enlace:focus-visible {
+    background-color: var(--color-azul-paco, rgb(0, 85, 255));
+  }
+
+  .menu-enlace--catalogo:hover,
+  .menu-enlace--catalogo:focus-visible {
+    background-color: var(--color-rosa-paco, rgb(255, 0, 200));
+  }
+
+  /* Página en la que estamos: colores invertidos (amarillo con texto rojo). */
+  .menu-enlace[aria-current="page"],
+  .menu-enlace[aria-current="page"]:hover,
+  .menu-enlace[aria-current="page"]:focus-visible {
+    background-color: var(--color-amarillo-paco, rgb(250, 239, 25));
+    color: var(--color-rojo-paco, rgb(224, 34, 38));
+  }
+
+
+  /* --- Barra de progreso de regaliz ---------------------------------
+     Pegada bajo la barra de arriba: crece con el scroll.
+     La imagen (2172×724) tiene mucho margen transparente; el regaliz está
+     entre x 40–2128 e y 308–392, así que se escala y desplaza para mostrar
+     solo esa franja. */
+  .regaliz-progreso {
+    --alto: 22px;
+    position: fixed;
+    top: 40px;
+    left: 0;
+    z-index: 9;
+    width: 0;
+    height: var(--alto);
+    background-image: url("../Imágenes/Regaliz rojo retorcido brillante.png");
+    background-repeat: no-repeat;
+    background-size: calc(var(--ancho-total, 100vw) * 2172 / 2088) calc(var(--alto) * 724 / 84);
+    background-position: calc(var(--ancho-total, 100vw) * -40 / 2088)
+      calc(var(--alto) * -308 / 84);
+    pointer-events: none;
+  }
+
+  /* --- Pantalla de carga propia de los modelos 3D -------------------- */
+  .cargador-modelo {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: var(--color-crema-paco, rgb(254, 253, 245));
+    color: var(--color-rojo-paco, rgb(224, 34, 38));
+    font-weight: 700;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    transition:
+      opacity 400ms ease,
+      visibility 400ms ease;
+  }
+
+  .cargador-modelo.is-cargado {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  /* Caramelo de rayas que gira mientras carga. */
+  .cargador-modelo__caramelo {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: repeating-conic-gradient(
+      var(--color-rojo-paco, rgb(224, 34, 38)) 0deg 30deg,
+      #fff 30deg 60deg
+    );
+    box-shadow: inset 0 0 0 3px var(--color-rojo-paco, rgb(224, 34, 38));
+    animation: paco-girar 1.2s linear infinite;
+  }
+
+  .cargador-modelo__barra {
+    width: 140px;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: rgba(224, 34, 38, 0.18);
+  }
+
+  .cargador-modelo__barra span {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: var(--color-rojo-paco, rgb(224, 34, 38));
+    transition: width 200ms ease;
+  }
+
+  /* Texto solo para lectores de pantalla. */
+  .solo-lectores {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   4. Páginas (cada bloque va limitado a su página con la clase del <body>)
+   --------------------------------------------------------------------- */
+@layer paco-paginas {
+  /* ================= INICIO (index.html) ================= */
+  .pagina-inicio .abuelo-stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: clamp(16px, 3vw, 48px);
+    min-height: 100vh;
+    padding: 40px 16px 0;
+    box-sizing: border-box;
+  }
+
+  .pagina-inicio .paco-boton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(170px, 22vw, 320px);
+    aspect-ratio: 1395 / 453;
+    padding: 0 1em;
+    box-sizing: border-box;
+    border-radius: clamp(14px, 1.6vw, 24px);
+    background: var(--color-amarillo-paco, rgb(250, 239, 25));
+    color: var(--color-rojo-paco, rgb(224, 34, 38));
+    font-weight: 700;
+    font-size: clamp(13px, 1.55vw, 23px);
+    line-height: 1.15;
+    text-align: center;
+    text-transform: uppercase;
+    text-decoration: none;
+    position: relative;
+    z-index: 0;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      transform 700ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 500ms ease;
+  }
+
+  /* Escondidos detrás del abuelo hasta que termina la primera vuelta. */
+  .pagina-inicio .paco-boton:not(.is-visible) {
+    opacity: 0;
+    transform: translate(var(--desde-x, 0px), var(--desde-y, 0px)) scale(0.6);
+    pointer-events: none;
+  }
+
+  /* Al pasar el ratón (o con el foco del teclado) solo cambian los colores. */
+  .pagina-inicio .paco-boton:hover,
+  .pagina-inicio .paco-boton:focus-visible {
+    color: var(--color-amarillo-paco, rgb(250, 239, 25));
+  }
+
+  .pagina-inicio .paco-boton--historia:hover,
+  .pagina-inicio .paco-boton--historia:focus-visible {
+    background: var(--color-azul-paco, rgb(0, 85, 255));
+  }
+
+  .pagina-inicio .paco-boton--catalogo:hover,
+  .pagina-inicio .paco-boton--catalogo:focus-visible {
+    background: var(--color-rosa-paco, rgb(255, 0, 200));
+  }
+
+  .pagina-inicio .paco-boton:focus-visible {
+    outline-color: var(--color-rojo-paco, rgb(224, 34, 38));
+  }
+
+  /* Fondo de color detrás del abuelo: dos capas apiladas. GSAP anima --cubre
+     (hasta dónde llega cada color desde arriba) con el scroll: baja el rojo de la
+     barra y luego, encima, el azul claro. */
+  .pagina-inicio .fondo-color {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .pagina-inicio .fondo-color__capa {
+    --cubre: -30%;
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      var(--color-fondo) 0%,
+      var(--color-fondo) var(--cubre),
+      transparent calc(var(--cubre) + 30%)
+    );
+  }
+
+  .pagina-inicio .fondo-color__capa--rojo {
+    --color-fondo: var(--color-rojo-paco, rgb(224, 34, 38));
+  }
+
+  .pagina-inicio .fondo-color__capa--turquesa {
+    --color-fondo: var(--color-turquesa-paco, rgb(38, 215, 219));
+  }
+
+
+
+  /* Contenedor del abuelo (el tamaño lo ponen las clases responsive de Tailwind). */
+  .pagina-inicio .modelo-contenedor {
+    position: relative;
+    z-index: 1;
+  }
+
+  .pagina-inicio .abuelo-model {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    --poster-color: transparent;
+    pointer-events: none;
+  }
+
+  /* ================= HISTORIA (Historia.html) ================= */
+  .pagina-historia {
+    --alto-franja: calc(100vh - 40px);
+    --ancho-foto: 100vw;
+  }
+
+  /* Sección que se fija (pin) mientras la franja avanza en horizontal. */
+  .pagina-historia .historia-pin {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    padding-top: 40px;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  /* Franja horizontal: la mueve GSAP con el scroll vertical. */
+  .pagina-historia .historia-track {
+    --columna-1: clamp(280px, 32vw, 440px);
+    --columna-2: clamp(280px, 32vw, 440px);
+    --ancho-abuelo: clamp(320px, 38vw, 560px);
+    /* El recuadro del año mide lo mismo que el texto azul. */
+    --ancho-contador: calc(var(--columna-2) - 40px);
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: stretch;
+    will-change: transform;
+  }
+
+  /* Sin animaciones (movimiento reducido): la franja se recorre con su propio
+     scroll horizontal, sin GSAP. */
+  .pagina-historia .historia-track.is-nativo {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    will-change: auto;
+  }
+
+  .pagina-historia .historia-track.is-nativo::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Botones flotando por encima de la foto, sin moverse con el scroll. */
+  .pagina-historia .paco-nav {
+    position: fixed;
+    /* Debajo de la barra azul (40px) y del regaliz (22px). */
+    top: 62px;
+    left: 0;
+    right: 0;
+    z-index: 6;
+    pointer-events: none;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .pagina-historia .paco-boton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 150px;
+    aspect-ratio: 1395 / 453;
+    padding: 0 0.6em;
+    box-sizing: border-box;
+    border-radius: 11px;
+    background: var(--color-amarillo-paco, rgb(250, 239, 25));
+    color: var(--color-rojo-paco, rgb(224, 34, 38));
+    font-weight: 700;
+    font-size: 11px;
+    line-height: 1.15;
+    text-align: center;
+    text-transform: uppercase;
+    text-decoration: none;
+    pointer-events: auto;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+
+  /* Hover y focus: los dos recuadros se ponen azules. */
+  .pagina-historia .paco-boton:hover,
+  .pagina-historia .paco-boton:focus-visible {
+    background: var(--color-azul-paco, rgb(0, 85, 255));
+    color: var(--color-amarillo-paco, rgb(250, 239, 25));
+  }
+
+  .pagina-historia .paco-boton:focus-visible {
+    outline-color: var(--color-rojo-paco, rgb(224, 34, 38));
+  }
+
+  /* Bloque de historia: foto a pantalla completa y, a su derecha, los textos y el abuelo. */
+  .pagina-historia .historia-bloque {
+    flex: none;
+    height: 100%;
+    margin: 0;
+  }
+
+  .pagina-historia .historia-foto {
+    display: flex;
+    align-items: stretch;
+    gap: 32px;
+    height: 100%;
+    margin: 0;
+  }
+
+  /* Inicio de la franja: cuatro fotos antiguas apiladas en el centro de la pantalla.
+     Cada una lleva detrás un recuadro de color y queda un poco más abajo que la
+     anterior, para que se vea una rayita de color de las de debajo.
+     Su llegada (desde abajo, alternando izquierda y derecha) la anima GSAP. */
+  .pagina-historia .historia-fotos {
+    position: relative;
+    flex: none;
+    width: var(--ancho-foto);
+    height: var(--alto-franja);
+  }
+
+  .pagina-historia .historia-postal {
+    --ancho-postal: min(86vw, 880px, calc((var(--alto-franja) - 210px) * 1.75));
+    --paso: clamp(10px, 1.8vh, 16px);
+    position: absolute;
+    left: 50%;
+    /* Centradas en el hueco que dejan los botones de arriba. */
+    top: calc(50% + 44px + (var(--i, 0) - 1.5) * var(--paso));
+    translate: -50% -50%;
+    width: var(--ancho-postal);
+    padding: calc(var(--ancho-postal) * 0.058);
+    box-sizing: border-box;
+    border-radius: calc(var(--ancho-postal) * 0.025);
+  }
+
+  .pagina-historia .historia-postal:nth-child(2) {
+    --i: 1;
+  }
+
+  .pagina-historia .historia-postal:nth-child(3) {
+    --i: 2;
+  }
+
+  .pagina-historia .historia-postal:nth-child(4) {
+    --i: 3;
+  }
+
+  .pagina-historia .historia-postal img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 2 / 1;
+    object-fit: cover;
+  }
+
+  .pagina-historia .historia-postal--rosa {
+    background: var(--color-rosa-paco, rgb(255, 0, 200));
+  }
+
+  .pagina-historia .historia-postal--turquesa {
+    background: var(--color-turquesa-paco, rgb(38, 215, 219));
+  }
+
+  .pagina-historia .historia-postal--turquesa img {
+    object-position: 50% 15%;
+  }
+
+  .pagina-historia .historia-postal--amarillo {
+    background: var(--color-amarillo-paco, rgb(250, 239, 25));
+  }
+
+  .pagina-historia .historia-postal--amarillo img {
+    object-position: 50% 35%;
+  }
+
+  .pagina-historia .historia-postal--azul {
+    background: var(--color-azul-paco, rgb(0, 85, 255));
+  }
+
+  .pagina-historia .historia-postal--azul img {
+    object-position: 50% 60%;
+  }
+
+  /* Columnas de texto. */
+  .pagina-historia .historia-lado {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: var(--columna-1);
+    padding-right: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .pagina-historia .historia-lado--2 {
+    width: var(--columna-2);
+  }
+
+  .pagina-historia .historia-texto {
+    flex: 1;
+    margin: 0;
+    /* Arriba deja libre la franja de los botones para que no tapen el texto. */
+    padding: 112px 0 16px;
+    color: var(--color-rojo-paco, rgb(224, 34, 38));
+    font-size: clamp(14px, 1.4vw, 19px);
+    /* Un poco más gruesa: una sombra de menos de medio píxel del mismo color
+       ensancha el trazo sin que se vea doble. */
+    text-shadow: 0.4px 0 0 currentColor;
+    line-height: 1.3;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.6em;
+  }
+
+  .pagina-historia .historia-texto p {
+    margin: 0;
+  }
+
+  /* Sube un poco el texto: queda a un tercio de la altura. */
+  .pagina-historia .historia-texto::before,
+  .pagina-historia .historia-texto::after {
+    content: "";
+  }
+
+  .pagina-historia .historia-texto::before {
+    flex: 1;
+  }
+
+  .pagina-historia .historia-texto::after {
+    flex: 2;
+  }
+
+  /* Segunda columna en azul. */
+  .pagina-historia .historia-lado--2 .historia-texto {
+    color: var(--color-azul-paco, rgb(0, 85, 255));
+  }
+
+  /* Contador entre el texto azul y el abuelo: un recuadro del mismo tamaño
+     que el bloque de texto azul (--alto-texto lo mide el script), en azul claro, con el año
+     en rodillos que suben, de 1936 a 2026. Llega desde abajo, como las fotos. */
+  .pagina-historia .historia-contador {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: var(--ancho-contador);
+    /* Misma estructura que .historia-texto, para quedar a la misma altura. */
+    display: flex;
+    flex-direction: column;
+    padding: 112px 0 16px;
+    /* Más pegado al texto azul y al bocadillo de Paco. */
+    margin: 0 -40px 0 -32px;
+    box-sizing: border-box;
+  }
+
+  .pagina-historia .historia-contador::before {
+    content: "";
+    flex: 1;
+  }
+
+  .pagina-historia .historia-contador::after {
+    content: "";
+    flex: 2;
+  }
+
+  .pagina-historia .historia-contador__caja {
+    flex: none;
+    height: var(--alto-texto, 22em);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 18px;
+    background: var(--color-turquesa-paco, rgb(38, 215, 219));
+    color: var(--color-amarillo-paco, rgb(250, 239, 25));
+    font-size: calc(var(--ancho-contador) * 0.36);
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+  }
+
+  /* Ventana de los rodillos: las cifras de arriba y de abajo se difuminan. */
+  .pagina-historia .historia-contador__cifras {
+    display: flex;
+    align-self: stretch;
+    align-items: center;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 32%, #000 68%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 32%, #000 68%, transparent);
+  }
+
+  .pagina-historia .historia-contador__rodillo {
+    position: relative;
+    align-self: stretch;
+    width: 0.6em;
+  }
+
+  /* Tira de cifras: la cifra que toca queda en el centro; GSAP la sube. */
+  .pagina-historia .historia-contador__tira {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(50% - 0.6em);
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .pagina-historia .historia-contador__tira span {
+    height: 1.2em;
+    line-height: 1.2em;
+  }
+
+  /* Final de la franja: el abuelo quieto, con el bocadillo a la altura de su boca. */
+  .pagina-historia .historia-abuelo {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: var(--ancho-abuelo);
+    height: var(--alto-franja);
+  }
+
+  .pagina-historia .historia-abuelo model-viewer,
+  .pagina-historia .historia-abuelo .cargador-modelo {
+    position: absolute;
+    /* Deja libre arriba la zona de los botones. */
+    top: 90px;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: auto;
+  }
+
+  .pagina-historia .historia-abuelo model-viewer {
+    background: transparent;
+    --poster-color: transparent;
+    pointer-events: none;
+  }
+
+  /* Bocadillo (copia de la imagen "Group 5 (2)"): rosa, letras amarillas en
+     Helvetica negrita y cola abajo a la derecha, con la punta en la boca.
+     --boca-y: altura · --boca-x: distancia desde la derecha (más = más a la izquierda).
+     Su aparición la anima GSAP con la variable --escala. */
+  .pagina-historia .historia-bocadillo {
+    --boca-y: 34%;
+    --boca-x: 60%;
+    --cola: 0.9em;
+    position: absolute;
+    top: var(--boca-y);
+    right: var(--boca-x);
+    z-index: 3;
+    width: max-content;
+    max-width: 60%;
+    margin: 0;
+    padding: 0.85em 1.3em;
+    border-radius: 0.8em 0.8em 0.15em 0.8em;
+    background: var(--color-rosa-paco, rgb(255, 0, 200));
+    color: var(--color-amarillo-paco, rgb(250, 239, 25));
+    font-weight: 700;
+    font-size: clamp(12px, 1.15vw, 17px);
+    line-height: 1.2;
+    text-align: center;
+    /* La punta de la cola (abajo a la derecha, por debajo de la caja) queda en --boca-y. */
+    transform: translateY(calc(-100% - var(--cola)));
+    scale: var(--escala, 1);
+    transform-origin: 100% calc(100% + var(--cola));
+  }
+
+  /* Cola del bocadillo: triángulo pegado al borde de abajo, en la esquina derecha. */
+  .pagina-historia .historia-bocadillo::after {
+    content: "";
+    position: absolute;
+    top: calc(100% - 0.3em);
+    right: 0;
+    width: 1.6em;
+    height: calc(var(--cola) + 0.3em);
+    background: inherit;
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+  }
+
+  /* Fondo de imágenes pequeñas repartidas desde el final de la foto hasta el abuelo. */
+  .pagina-historia .historia-fondo {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--ancho-foto);
+    width: calc(
+      32px + var(--columna-1) + 32px + var(--columna-2) + 32px + var(--ancho-contador) + 32px +
+        var(--ancho-abuelo)
+    );
+    z-index: 0;
+    pointer-events: none;
+    /* Recorta el movimiento para que no alargue la franja. */
+    overflow: hidden;
+  }
+
+  /* Cada imagen: pequeña y girada (transform lo pone el script).
+     --escala la anima GSAP al aparecer; --mx, --my y --balanceo son su
+     movimiento con el scroll. */
+  .pagina-historia .historia-fondo img {
+    position: absolute;
+    width: auto;
+    height: clamp(80px, 15vh, 140px);
+    scale: var(--escala, 1);
+    translate: var(--mx, 0px) var(--my, 0px);
+    rotate: var(--balanceo, 0deg);
+  }
+
+  /* Recuadro de color detrás de algunas imágenes del fondo (lo crea el script).
+     Crece desde el centro (--escala) y se mueve con su imagen (--mx, --my). */
+  .pagina-historia .historia-recuadro {
+    position: absolute;
+    width: clamp(88px, 16vh, 150px);
+    aspect-ratio: 1;
+    border-radius: 10px;
+    scale: var(--escala, 1);
+    translate: var(--mx, 0px) var(--my, 0px);
+    rotate: var(--balanceo, 0deg);
+  }
+
+  .pagina-historia .historia-recuadro--amarillo {
+    background: var(--color-amarillo-paco, rgb(250, 239, 25));
+  }
+
+  .pagina-historia .historia-recuadro--rosa {
+    background: var(--color-rosa-paco, rgb(255, 0, 200));
+  }
+
+  .pagina-historia .historia-recuadro--turquesa {
+    background: var(--color-turquesa-paco, rgb(38, 215, 219));
+  }
+
+  .pagina-historia .historia-recuadro--verde {
+    background: var(--color-verde-paco, rgb(36, 221, 36));
+  }
+
+  .pagina-historia .historia-recuadro--naranja {
+    background: var(--color-naranja-paco, rgb(244, 138, 11));
+  }
+
+  /* ================= CARGA (carga.html) ================= */
+  .pagina-carga .logo {
+    opacity: 0;
+    transition: opacity 180ms ease-in-out;
+  }
+
+  .pagina-carga .logo.is-active {
+    opacity: 1;
+  }
+
+  .pagina-carga .paco-wordmark {
+    opacity: 0;
+    transition: opacity 180ms ease-in-out;
+  }
+
+  .pagina-carga .paco-wordmark.is-visible {
+    opacity: 1;
+  }
+
+  .pagina-carga #open-sticker {
+    transition: opacity 200ms linear;
+  }
+
+  .pagina-carga .glass-box {
+    border: 2px solid rgba(255, 255, 255, 0.82);
+    background: transparent;
+  }
+
+  .pagina-carga .falling-candy {
+    position: absolute;
+    width: clamp(40px, 6.5vw, 64px);
+    height: clamp(40px, 6.5vw, 64px);
+    background: transparent;
+    --poster-color: transparent;
+  }
+
+  .pagina-carga .falling-candy.yellow-candy {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .pagina-carga .falling-candy.yellow-candy:hover,
+  .pagina-carga .falling-candy.yellow-candy:focus-visible {
+    filter: brightness(1.12);
+  }
+
+  /* ================= MÓVIL (por debajo de md: 48rem) ================= */
+  @media (max-width: 47.99rem) {
+    /* Inicio: los carteles arriba y abajo, más pegados al abuelo. */
+    .pagina-inicio .abuelo-stage {
+      align-content: center;
+      gap: 4px;
+    }
+
+    /* Texto más grande y columnas casi del ancho de la pantalla. */
+    .pagina-historia .historia-track {
+      --columna-1: min(88vw, 360px);
+      --columna-2: min(88vw, 360px);
+      --ancho-abuelo: 100vw;
+    }
+
+    .pagina-historia .historia-contador {
+      margin: 0;
+    }
+
+    .pagina-historia .historia-texto {
+      font-size: 16.5px;
+    }
+
+    /* Paco un poco a la derecha para que el bocadillo no le tape. */
+    .pagina-historia .historia-abuelo model-viewer,
+    .pagina-historia .historia-abuelo .cargador-modelo {
+      left: 30%;
+      width: auto;
+    }
+
+    .pagina-historia .historia-bocadillo {
+      --boca-x: 52%;
+      font-size: 13px;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------
+   5. Animaciones propias (@keyframes) y movimiento reducido
+   --------------------------------------------------------------------- */
+@layer paco-animaciones {
+  /* Caramelo de la pantalla de carga girando. */
+  @keyframes paco-girar {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  /* El desplegable del menú baja desde la barra. */
+  @keyframes paco-menu-baja {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* El porcentaje de carga "late" mientras espera. */
+  @keyframes paco-latido {
+    0%,
+    100% {
+      opacity: 1;
+    }
+
+    50% {
+      opacity: 0.55;
+    }
+  }
+
+  .cargador-modelo__texto {
+    animation: paco-latido 1.4s ease-in-out infinite;
+  }
+
+  /* Movimiento reducido: sin animaciones ni transiciones; todo se ve en su
+     estado final. (La parte de JavaScript tampoco crea animaciones ni Lenis.) */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    .pagina-historia .historia-fondo img,
+    .pagina-historia .historia-recuadro {
+      translate: none;
+      rotate: none;
+    }
+  }
+}
