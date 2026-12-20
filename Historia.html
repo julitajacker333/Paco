@@ -6,10 +6,8 @@
     <meta name="description" content="La historia de Caramelos Paco desde 1934." />
     <title>Caramelos Paco — Historia</title>
 
-    <!-- Hoja de estilos propia (va antes de Tailwind para fijar el orden de las capas). -->
     <link rel="stylesheet" href="css/styles.css" />
 
-    <!-- Tailwind CSS v4 (Play CDN) con el sistema de diseño de Caramelos Paco. -->
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style type="text/tailwindcss">
       @theme static {
@@ -22,7 +20,6 @@
       }
     </style>
 
-    <!-- model-viewer, GSAP + ScrollTrigger y Lenis. -->
     <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
@@ -72,7 +69,6 @@
         <a class="paco-boton paco-boton--despide" href="#despedida">Paco se despide</a>
       </nav>
 
-      <!-- Sección fijada: la franja avanza en horizontal con el scroll. -->
       <section class="historia-pin" id="inicio" aria-label="Historia 1934 hasta hoy">
         <div class="historia-track">
           <article class="historia-bloque">
@@ -125,7 +121,7 @@
               <aside class="historia-abuelo" id="despedida" aria-label="Despedida">
                 <model-viewer
                   id="abuelo-despedida"
-                  src="Imágenes/abuelo.gltf"
+                  src="Imágenes/abuelo-web.glb"
                   alt="Abuelo de Caramelos Paco"
                   camera-orbit="0deg 75deg auto"
                   camera-target="auto auto auto"
@@ -135,11 +131,10 @@
                   tone-mapping="neutral"
                   shadow-intensity="1"
                 >
-                  <!-- Oculta la barra de carga por defecto: usamos nuestra propia pantalla de carga. -->
+            
                   <div slot="progress-bar"></div>
                 </model-viewer>
 
-                <!-- Pantalla de carga propia del modelo 3D. -->
                 <div
                   class="cargador-modelo"
                   data-cargador-de="abuelo-despedida"

@@ -378,6 +378,7 @@
   /* ================= HISTORIA (Historia.html) ================= */
   .pagina-historia {
     --alto-franja: calc(100vh - 40px);
+    --ancho-foto: 100vw;
   }
 
   /* Sección que se fija (pin) mientras la franja avanza en horizontal. */
@@ -485,7 +486,7 @@
   .pagina-historia .historia-foto > img {
     display: block;
     flex: none;
-    width: 100vw;
+    width: var(--ancho-foto);
     height: var(--alto-franja);
     object-fit: cover;
     object-position: center center;
@@ -618,7 +619,7 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    left: 100vw;
+    left: var(--ancho-foto);
     width: calc(
       32px + var(--columna-1) + 32px + var(--columna-2) + 32px + var(--ancho-abuelo)
     );
@@ -684,6 +685,48 @@
   .pagina-carga .falling-candy.yellow-candy:hover,
   .pagina-carga .falling-candy.yellow-candy:focus-visible {
     filter: brightness(1.12);
+  }
+
+  /* ================= MÓVIL (por debajo de md: 48rem) ================= */
+  @media (max-width: 47.99rem) {
+    /* Inicio: los carteles arriba y abajo, más pegados al abuelo. */
+    .pagina-inicio .abuelo-stage {
+      align-content: center;
+      gap: 4px;
+    }
+
+    /* Historia: la foto no se recorta tanto y se ve su mitad derecha
+       (ancho = mitad del ancho de la foto a toda la altura; 1200×628). */
+    .pagina-historia {
+      --ancho-foto: calc(var(--alto-franja) * 1200 / 628 / 2);
+    }
+
+    .pagina-historia .historia-foto > img {
+      object-position: right center;
+    }
+
+    /* Texto más grande y columnas casi del ancho de la pantalla. */
+    .pagina-historia .historia-track {
+      --columna-1: min(88vw, 360px);
+      --columna-2: min(88vw, 360px);
+      --ancho-abuelo: 100vw;
+    }
+
+    .pagina-historia .historia-texto {
+      font-size: 16.5px;
+    }
+
+    /* Paco un poco a la derecha para que el bocadillo no le tape. */
+    .pagina-historia .historia-abuelo model-viewer,
+    .pagina-historia .historia-abuelo .cargador-modelo {
+      left: 30%;
+      width: auto;
+    }
+
+    .pagina-historia .historia-bocadillo {
+      --boca-x: 52%;
+      font-size: 13px;
+    }
   }
 }
 

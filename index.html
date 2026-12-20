@@ -6,10 +6,8 @@
     <meta name="description" content="Caramelos Paco: el abuelo te da la bienvenida." />
     <title>Caramelos Paco</title>
 
-    <!-- Hoja de estilos propia (va antes de Tailwind para fijar el orden de las capas). -->
     <link rel="stylesheet" href="css/styles.css" />
 
-    <!-- Tailwind CSS v4 (Play CDN) con el sistema de diseño de Caramelos Paco. -->
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style type="text/tailwindcss">
       @theme static {
@@ -22,7 +20,6 @@
       }
     </style>
 
-    <!-- model-viewer, GSAP + ScrollTrigger y Lenis. -->
     <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
@@ -50,18 +47,16 @@
           <model-viewer
             id="abuelo"
             class="abuelo-model"
-            src="Imágenes/abuelo.gltf"
+            src="Imágenes/abuelo-web.glb"
             alt="Abuelo de Caramelos Paco"
             tone-mapping="neutral"
             shadow-intensity="1"
             interaction-prompt="none"
             camera-target="auto auto auto"
           >
-            <!-- Oculta la barra de carga por defecto: usamos nuestra propia pantalla de carga. -->
             <div slot="progress-bar"></div>
           </model-viewer>
 
-          <!-- Pantalla de carga propia del modelo 3D. -->
           <div class="cargador-modelo" data-cargador-de="abuelo" role="status" aria-busy="true">
             <span class="cargador-modelo__caramelo" aria-hidden="true"></span>
             <span class="cargador-modelo__texto">Cargando <span data-porcentaje>0</span>%</span>
